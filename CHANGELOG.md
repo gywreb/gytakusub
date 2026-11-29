@@ -4,6 +4,22 @@ All notable changes to Gytakusub are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [4.1.0] — 2026-11-30
+
+### Pages
+- **Coloured lettering in dark bubbles is erased.** Red lettering on a near-black bubble, as webtoons letter shouts, was left on the page. The engine judged light lettering by its grey, and red's grey is under a third of its brightness. When the bubble wasn't found, its second look didn't run either. Light lettering is now judged by its brightest colour channel, as a reader sees it. Dark lettering and grey pages are unchanged. [ADR 0031](docs/adr/0031-light-ink-by-the-brightest-channel.md)
+
+**Counted on pages never looked at**, against 4.0.0 (generated pages filled as on a CPU):
+- **Webtoon pages:**
+  - lines in dark bubbles left untouched: 6 → 0 of 173;
+  - lines found: 695 → 754, so more translations land inside their bubble (text past its bubble 62 → 20, lines touching their outline 102 → 60, set small 102 → 81);
+  - art damage 0.0144% → 0.0137%, no page worse.
+- **Lettering at the image's cut:** text past its bubble 35 → 15, lines touching their outline 59 → 37, but 2 more lines set small (123 → 125).
+- **Real pages, plain generated pages and the owner's bubble shapes:** identical.
+
+### Development
+- `colour-ink.test.mjs`: red lettering in a dark bubble is read as light on dark and erased (0 of its pixels before), and white lettering as before.
+
 ## [4.0.0] — 2026-11-29
 
 4.0, the learned core: the release where 4.0's gate holds on pages never looked at ([ADR 0030](docs/adr/0030-four-point-oh-as-measured.md)). Pages come out as in 3.6.0.
