@@ -169,6 +169,7 @@ try {
   await page.click("#sTest");
   await page.waitForFunction(() => /\b(ok|err)\b/.test(document.getElementById("sMsg").className), null, { timeout: 10000 }).catch(() => {});
   const msg = await page.evaluate(() => ({ cls: document.getElementById("sMsg").className, text: document.getElementById("sMsg").textContent }));
+  await page.locator("#sTest").scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(out, "web-key-test.png") });
   await page.keyboard.press("Escape");
   const now = await logged();
   if (msg.cls !== "hint ok" || msg.text !== "Key works. Model claude-haiku-5-5 responded." || keys.length !== 1 || keys[0].maxTokens !== 8 || now !== before + 1) fail(`the key test should answer and be logged: ${JSON.stringify(msg)}, ${keys.length} request, logged ${before} → ${now}`);

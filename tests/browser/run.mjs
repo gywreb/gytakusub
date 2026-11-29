@@ -138,7 +138,8 @@ if (!process.argv.includes("--bad-boxes")) {
   await kp.waitForFunction(() => !document.getElementById("testKey").disabled, null, { timeout: 5000 }).catch(() => {});
   await kp.click("#testKey");
   await kp.waitForFunction(() => /works|failed/i.test(document.getElementById("msg").textContent), null, { timeout: 10000 }).catch(() => {});
-  const keyMsg = await kp.textContent("#msg"); await kp.close();
+  const keyMsg = await kp.textContent("#msg");
+  await kp.locator("#testKey").scrollIntoViewIfNeeded(); await kp.screenshot({ path: path.join(out, "options-key-test.png") }); await kp.close();
   const after = Object.values((await sw.evaluate(async () => (await chrome.storage.local.get("claudeUsage")).claudeUsage))?.days || {})[0]?.["claude-sonnet-5-5"] || {};
   keyOk = keyMsg === "Key works. Model claude-sonnet-5-5 responded." && keys.length === 1 && keys[0].maxTokens === 8 && after.requests === m.requests + 1 && after.input === (m.input || 0) + 10;
   console.log(`key test: "${keyMsg}", ${keys.length} request, logged ${m.requests} → ${after.requests} requests`);
