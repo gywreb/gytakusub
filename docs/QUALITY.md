@@ -20,7 +20,7 @@ the engine's rules cannot bend.
 | Script | Pages | Lines | Found before Claude answers | Lettering left untouched | Set under 0.7 of its size | Size measured outside 0.6–1.6× | Text past its bubble | Touching its outline | Art damage |
 |---|---|---|---|---|---|---|---|---|---|
 | all | 300 | 1,615 | 95.1% | 1.1% | 11.0% | 2.7% | 0.8% | 2.7% | 0.014% |
-| Japanese | 76 | 419 | 95.7% | 1.0% | 25.8% | 0.7% | 0.6% | 4.2% | 0.019% |
+| Japanese | 76 | 419 | 95.7% | 1.0% | 25.5% | 0.7% | 0.6% | 4.2% | 0.019% |
 | Chinese | 38 | 178 | 95.5% | 0.0% | 25.3% | 1.1% | 0.0% | 2.9% | 0.016% |
 | Korean | 38 | 197 | 95.9% | 1.0% | 8.1% | 3.6% | 0.0% | 0.0% | 0.010% |
 | English | 38 | 199 | 93.5% | 2.5% | 1.0% | 5.0% | 0.6% | 2.4% | 0.005% |
@@ -36,13 +36,13 @@ What holds each line set under 0.7 of its size small: the same line fitted again
 |---|---|---|---|---|---|
 | Real, held out | 8.9% | 52.9% | 5.7% | 37.3% | 5.3% |
 | Real, looked at | 9.4% | 56.2% | 6.2% | 35.5% | 4.1% |
-| Generated | 11.0% | 68.5% | 1.1% | 24.7% | 5.6% |
+| Generated | 11.0% | 68.4% | 1.1% | 24.9% | 5.6% |
 
 On generated pages, where every letter size and bubble is known exactly:
 
 - **The size estimate:** with the true letter size, 10.5% of lines are set small, against 11.0%.
 - **The translation's length:** of the lines set small that are alone in their bubble, 85.2% could not be set at 0.7 of their size in that bubble however they were laid out, with no margin from the outline. The rest (18 lines) could have been; 4 of them (0.2% of all lines) keeping their letters clear of the outline, as the engine does since 2.15. The others fit only by touching it.
-- Not judged: 19 small lines that share their bubble with another line, and 37 over the art.
+- Not judged: 19 small lines that share their bubble with another line, and 36 over the art.
 <!-- results:end -->
 
 Since 4.0 the generated pages here are filled with AOT, as the extension fills them on a CPU (`--fill aot`); with Telea, the bench's fill before, the same 300 pages left 1.4% of lines untouched and damaged 0.017% of the art.
@@ -95,6 +95,14 @@ On real pages one more line is still seen in all (8 pages more, 5 fewer). The ma
 | Lettering at the image's cut | 9.4% → 5.0% | 8.6% → 5.0% |
 
 With AOT, art damage is lower with 3.6 on all four (one page worse, on the new shapes). The free-text lines left on the pages looked at are the same 5 on the plain pages and the new shapes (4 on webtoon), from three causes of one or two lines each: free text over a shape the light-region rules call a bubble, lines never found, and a fill that still comes back like the lettering ([ADR 0030](adr/0030-four-point-oh-as-measured.md)).
+
+Since 4.1 light lettering is judged by a pixel's brightest channel, not its grey: red lettering on a near-black bubble (grey 98) was left on webtoon pages, and the dark bubbles it sat in weren't looked at again ([ADR 0031](adr/0031-light-ink-by-the-brightest-channel.md)). Webtoon pages, held out, 4.0 → 4.1 (AOT):
+
+| Dark-bubble lines left untouched | Lines found | Text past its bubble | Touching its outline | Set small | Art damage |
+|---|---|---|---|---|---|
+| 6 → 0 of 173 | 695 → 754 | 62 → 20 | 102 → 60 | 102 → 81 | 0.0144% → 0.0137% |
+
+Real pages, plain generated pages and the new shapes come out identical; on lettering at the image's cut, two more lines are set small (123 → 125) while text past its bubble falls 35 → 15.
 
 ## What is measured
 
