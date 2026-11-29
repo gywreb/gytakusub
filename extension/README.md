@@ -75,7 +75,8 @@ languages.js      the target languages in the dropdown, and which have a transla
 i18n.js           interface text: loads _locales/<locale>/messages.json, fills data-i18n* elements, plurals
 locale.js         i18n.js for extension pages (reads the extension's own files)
 _locales/         interface text in 10 languages (Chrome's messages.json format; English is the reference)
-prompt.js         Claude prompt, structured-output schema, API call, response parsing
+prompt.js         the prompt, the answer's schema, response parsing, chapter context
+readers/          the model call: index.js (one read of a slice, the key test), claude.js (Claude's API)
 content.js        image discovery, hover bar, overlay rendering & positioning, auto mode, debug report
 text.js           text fitting and drawing on the page side: font per page, line breaking per language
 engine/           page engine (runs in the worker):

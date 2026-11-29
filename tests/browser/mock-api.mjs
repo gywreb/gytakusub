@@ -33,7 +33,7 @@ function findStamps(px) {
 }
 
 export function startMock(port, pageImage, opts = {}) {
-  const calls = [], fetches = [], arrived = []; // arrived: when each question came in (calls: once answered)
+  const calls = [], keys = [], fetches = [], arrived = []; // arrived: when each question came in (calls: once answered); keys: key tests
   const srv = http.createServer(async (req, res) => {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
@@ -69,10 +69,15 @@ export function startMock(port, pageImage, opts = {}) {
     }
     if (req.url === "/v1/messages" && req.method === "POST") {
       const asked = Date.now(); // when the question arrived (t: when it was answered)
-      arrived.push(asked);
       let body = ""; for await (const c of req) body += c;
       const j = JSON.parse(body);
       const content = j.messages[0].content;
+      if (content === "Reply with OK") { // the key test (readers/index.js checkKey): a few tokens, counted apart from the pages
+        keys.push({ model: j.model, maxTokens: j.max_tokens, t: Date.now() });
+        res.writeHead(200, { "Content-Type": "application/json", ...cors });
+        return res.end(JSON.stringify({ model: j.model, content: [{ type: "text", text: "OK" }], usage: { input_tokens: 10, output_tokens: 2 } }));
+      }
+      arrived.push(asked);
       const prompt = content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
       const imgPart = content.find((c) => c.type === "image");
       const img = await loadImage(Buffer.from(imgPart.source.data, "base64"));
@@ -120,5 +125,5 @@ export function startMock(port, pageImage, opts = {}) {
     }
     res.writeHead(404); res.end();
   });
-  return new Promise((ok) => srv.listen(port, "127.0.0.1", () => ok({ srv, calls, fetches, arrived, url: `http://127.0.0.1:${port}` })));
+  return new Promise((ok) => srv.listen(port, "127.0.0.1", () => ok({ srv, calls, keys, fetches, arrived, url: `http://127.0.0.1:${port}` })));
 }

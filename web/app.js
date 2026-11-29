@@ -1,7 +1,7 @@
 // Gytakusub Web – UI.
 import { loadSettings, saveSettings, loadImage, blobToDataUrl, translateImage, renderPage, prepareLettering, testKey } from "./translator.js";
 import { isConnected, connectFetcher, loadChapter, fetchPageImage, generateKey, connectionLink, readConnectionLink, fetcherBase, usageToday, onUsage, resetTime, FREE_DAILY, loadCloudUsage } from "./fetcher-client.js";
-import { MODELS } from "./prompt.js";
+import { readers } from "./readers/index.js";
 import { loadLocale, applyI18n, t, tn, langTag, currentLocale } from "./i18n.js";
 import { languageOptions, findLanguage, languageForLocale, uiLocaleFor } from "./languages.js";
 import { summary, usageView, fmtUsd, dayStart, PRICES_CHECKED, PRICE_SOURCE } from "./usage.js";
@@ -484,7 +484,7 @@ $("showOriginal").onchange = (e) => modePages().forEach((p) => p.showOriginal(e.
 
 const dlg = $("settings");
 // the model menu shows the names (they fit a phone in any language); what the chosen one is for sits below it
-$("sModel").replaceChildren(...MODELS.map((m) => new Option(m.label.split(" — ")[0], m.id)));
+$("sModel").replaceChildren(...readers.claude.models.map((m) => new Option(m.label.split(" — ")[0], m.id)));
 const showModelHint = () => { const kind = ($("sModel").value.match(/haiku|sonnet|opus/) || [])[0]; $("sModelHint").textContent = kind ? t(`popup_model_hint_${kind}`) : ""; };
 $("sModel").addEventListener("change", showModelHint);
 // Target language: the list (languages.js) or "Other…" with a name typed in

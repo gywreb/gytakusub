@@ -4,6 +4,13 @@ All notable changes to Gytakusub are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [4.1.1] — 2026-11-30
+
+### Development
+- **The model call is behind one seam** (`extension/readers/`), so 5.0 can add other models without touching the page code. `readers/index.js` reads a slice, tests a key and asks again for lines given back untranslated, for any reader. `readers/claude.js` is Claude's own part. The extension's Options page and the web app test a key through the same code now, not each with its own copy. Nothing a user sees changes. [ADR 0032](docs/adr/0032-the-reader-seam.md)
+- `reader.test.mjs`: every request sent to Claude and every result, over 25 cases, matches byte for byte a recording made from 4.1's code (`tests/golden/reader-claude.json`).
+- The engine-boundary check also makes sure the web app's offline cache lists every reader.
+
 ## [4.1.0] — 2026-11-30
 
 ### Pages

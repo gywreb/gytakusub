@@ -3,9 +3,9 @@
 // until the stored settings are on screen, so it can never write the form's
 // empty defaults over them.
 import { getSettings } from "./settings.js";
-import { apiHeaders, API_URL } from "./prompt.js";
+import { checkKey } from "./readers/index.js";
 import { consentGiven, withdrawConsent, hasAccess, requestAccess, ALL_SITES, openWelcome } from "./access.js";
-import { addCall, emptyLog, limitsOf, explainApiError, usageView, dayStart, PRICES_CHECKED, PRICE_SOURCE } from "./usage.js";
+import { addCall, emptyLog, usageView, dayStart, PRICES_CHECKED, PRICE_SOURCE } from "./usage.js";
 import { t, langTag } from "./i18n.js";
 import { useLanguageOf } from "./locale.js";
 import { languageOptions, findLanguage } from "./languages.js";
@@ -130,12 +130,10 @@ $("testKey").onclick = async () => {
   try {
     const s = await getSettings();
     if (!s.apiKey) throw new Error(t("opt_no_key_saved"));
-    const res = await fetch(API_URL, { method: "POST", headers: apiHeaders(s.apiKey), body: JSON.stringify({ model: s.model, max_tokens: 8, messages: [{ role: "user", content: "Reply with OK" }] }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) { const hint = explainApiError(res.status, j); throw new Error(`${res.status}: ${j?.error?.message || res.statusText}${hint ? " " + hint : ""}`); }
+    const used = await checkKey(s);
     // the test costs a few tokens too
     const { claudeUsage } = await chrome.storage.local.get({ claudeUsage: null });
-    await chrome.storage.local.set({ claudeUsage: addCall(claudeUsage?.v === 1 ? claudeUsage : emptyLog(), { model: j.model || s.model, usage: j.usage, limits: limitsOf(res.headers) }) });
+    await chrome.storage.local.set({ claudeUsage: addCall(claudeUsage?.v === 1 ? claudeUsage : emptyLog(), used) });
     show("ok", t("opt_key_works", { model: s.model }));
   } catch (e) { show("err", t("opt_key_failed", { error: e.message })); }
 };

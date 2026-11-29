@@ -69,13 +69,15 @@ export function check(root) {
     }
   }
 
-  // 4. the web app works offline only if its cache holds every engine module
+  // 4. the web app works offline only if its cache holds every engine module (and every reader:
+  // the app cannot start without the one it imports)
   const sw = path.join(root, "web", "sw.js");
-  const modules = path.join(root, "extension", "engine"); // web/engine/ is its copy (scripts/sync-shared.mjs), absent until synced
-  if (fs.existsSync(sw) && fs.existsSync(modules)) {
+  for (const dir of ["engine", "readers"]) {
+    const modules = path.join(root, "extension", dir); // web/<dir>/ is its copy (scripts/sync-shared.mjs), absent until synced
+    if (!fs.existsSync(sw) || !fs.existsSync(modules)) continue;
     const shell = fs.readFileSync(sw, "utf8");
     for (const f of fs.readdirSync(modules).filter((f) => f.endsWith(".js")))
-      if (!shell.includes(`"./engine/${f}"`)) problems.push(`web/sw.js: SHELL lacks "./engine/${f}", so the web app cannot load it offline`);
+      if (!shell.includes(`"./${dir}/${f}"`)) problems.push(`web/sw.js: SHELL lacks "./${dir}/${f}", so the web app cannot load it offline`);
   }
 
   return problems;

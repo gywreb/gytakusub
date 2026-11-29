@@ -11,6 +11,7 @@ node_modules
 web/engine/
 web/vendor/
 web/prompt.js
+web/readers/
 web/usage.js
 web/text.js
 web/i18n.js

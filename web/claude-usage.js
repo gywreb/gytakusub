@@ -18,7 +18,7 @@ function write(log) {
   for (const fn of listeners) fn(log);
 }
 
-/** Adds one Claude answer ({usage, model, limits} as callClaude returns them). */
+/** Adds one Claude answer ({usage, model, limits} as readers/index.js readSlice returns them). */
 export function recordClaudeUsage(r) {
   if (r?.usage) write(addCall(readClaudeUsage(), { model: r.model, usage: r.usage, limits: r.limits }));
 }
