@@ -7,7 +7,7 @@
 //
 // Coordinates are pixels of the analysed image. The result keeps label maps
 // for erase/layout; call `analysis.dispose()` when done with it.
-import { detectTextSync } from "./detect.js";
+import { brightest, detectTextSync } from "./detect.js";
 import { analyzeHeuristic, mergeParagraphs } from "./analyze-heuristic.js";
 import { ANALYZE } from "./tuning.js";
 import { owner, owning } from "./owner.js";
@@ -169,11 +169,15 @@ function analyzeLines(cv, img, opts, own, held) {
   const gray = own(new cv.Mat()); cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
   const base = own(new cv.Mat()); cv.medianBlur(gray, base, odd(clamp(Math.round(W / ANALYZE.blurDiv), ANALYZE.blurMin, ANALYZE.blurMax)));
   const G = gray.data;
+  // Light lettering is judged by a pixel's brightest channel, as a reader sees it, dark lettering
+  // and surfaces by grey: red lettering (233, 40, 40) on a dark bubble is grey 98, under both
+  // inkDark and inkLight, yet as bright as any light lettering (4.1). On a grey page both agree.
+  const value = own(brightest(cv, img)), V = value.data;
 
   // ---- per polarity: ink mask + light-region labels (the bubble surfaces) ----
   const pol = [false, true].map((dark) => {
     const ink = held(new cv.Mat());
-    if (dark) cv.threshold(gray, ink, ANALYZE.inkLight, 255, cv.THRESH_BINARY); else cv.threshold(gray, ink, ANALYZE.inkDark, 255, cv.THRESH_BINARY_INV);
+    if (dark) cv.threshold(value, ink, ANALYZE.inkLight, 255, cv.THRESH_BINARY); else cv.threshold(gray, ink, ANALYZE.inkDark, 255, cv.THRESH_BINARY_INV);
     const light = held(new cv.Mat()), lightRaw = own(new cv.Mat());
     if (dark) { cv.threshold(base, light, ANALYZE.darkSurfaceBlur, 255, cv.THRESH_BINARY_INV); cv.threshold(gray, lightRaw, ANALYZE.darkSurfaceRaw, 255, cv.THRESH_BINARY_INV); }
     else { cv.threshold(base, light, ANALYZE.lightSurfaceBlur, 255, cv.THRESH_BINARY); cv.threshold(gray, lightRaw, ANALYZE.lightSurfaceRaw, 255, cv.THRESH_BINARY); }
@@ -213,7 +217,7 @@ function analyzeLines(cv, img, opts, own, held) {
     const colBlocked = (x, a, b) => others.some((c) => x >= c.x && x < c.x + c.w && a < c.y + c.h && b > c.y);
     let x0 = clamp(ln.x, 0, W - 1), y0 = clamp(ln.y, 0, H - 1), x1 = clamp(ln.x + ln.w, x0 + 1, W), y1 = clamp(ln.y + ln.h, y0 + 1, H);
     let darkPx = 0, lightPx = 0, n = 0;
-    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const v = G[y * W + x]; n++; if (v < ANALYZE.inkDark) darkPx++; else if (v > ANALYZE.inkLight) lightPx++; }
+    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const q = y * W + x; n++; if (V[q] > ANALYZE.inkLight) lightPx++; else if (G[q] < ANALYZE.inkDark) darkPx++; }
     if (!n || darkPx + lightPx < ANALYZE.contrastShare * n) continue; // no lettering contrast inside the box
     // light lettering on a dark ground when the box is mostly dark with light marks
     const dark = darkPx > ANALYZE.darkShare * n && lightPx > ANALYZE.lightMarks * n;

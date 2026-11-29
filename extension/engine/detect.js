@@ -106,6 +106,17 @@ export async function detectInEmptyBubbles(cv, det, img, lines, instances, bubbl
  * its crop is detected at up to twice the resolution, as in detectInEmptyBubbles.
  * Returns the page lines plus any found inside such shapes.
  */
+/**
+ * A page's brightest channel per pixel, max(R, G, B), as a one-channel Mat (the caller deletes it).
+ * Light lettering is judged by it: saturated colour on a dark ground (red, 233, 40, 40, is grey 98)
+ * is as bright to a reader as white, though its grey is low. On a grey page it equals the grey.
+ */
+export function brightest(cv, img) {
+  const d = img.data, m = new cv.Mat(img.height, img.width, cv.CV_8UC1), v = m.data;
+  for (let i = 0, j = 0; i < v.length; i++, j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2]; v[i] = r > g ? (r > b ? r : b) : g > b ? g : b; }
+  return m;
+}
+
 export function detectInDarkShapes(cv, det, img, lines) {
   return owning((own) => lookInDarkShapes(cv, det, img, lines, own));
 }
@@ -114,10 +125,11 @@ async function lookInDarkShapes(cv, det, img, lines, own) {
   const W = img.width, H = img.height;
   const src = own(cv.matFromImageData(img)), gray = own(new cv.Mat()), dark = own(new cv.Mat());
   cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY); src.delete();
+  const value = own(brightest(cv, img)), V = value.data; // light ink by the brightest channel (4.1)
   cv.threshold(gray, dark, DETECT.darkShape, 255, cv.THRESH_BINARY_INV);
   const labels = own(new cv.Mat()), stats = own(new cv.Mat()), cents = own(new cv.Mat());
   const n = cv.connectedComponentsWithStats(dark, labels, stats, cents, 8, cv.CV_32S);
-  const S = stats.data32S, L = labels.data32S, G = gray.data, shapes = [];
+  const S = stats.data32S, L = labels.data32S, shapes = [];
   const hasLine = (r) => lines.some((l) => { const cx = l.x + l.w / 2, cy = l.y + l.h / 2; return cx >= r.x && cy >= r.y && cx < r.x + r.width && cy < r.y + r.height; });
   for (let i = 1; i < n; i++) {
     const r = { x: S[i * 5], y: S[i * 5 + 1], width: S[i * 5 + 2], height: S[i * 5 + 3] }, ink = S[i * 5 + 4];
@@ -135,13 +147,13 @@ async function lookInDarkShapes(cv, det, img, lines, own) {
       if (solidity >= DETECT.shapeSolidity && filled >= DETECT.shapeFilled * r.width * r.height) {
         m.setTo(new cv.Scalar(0)); cv.drawContours(m, contours, best, new cv.Scalar(255), -1);
         let inside = 0, light = 0;
-        for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (md[y * r.width + x]) { inside++; if (G[(r.y + y) * W + r.x + x] > DETECT.shapeLightInk) light++; }
+        for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (md[y * r.width + x]) { inside++; if (V[(r.y + y) * W + r.x + x] > DETECT.shapeLightInk) light++; }
         if (light >= DETECT.shapeLightMin * inside && light <= DETECT.shapeLightMax * inside) shapes.push({ r, mask: new Uint8Array(md) });
       }
     }
     contours.delete(); hier.delete(); m.delete();
   }
-  labels.delete(); stats.delete(); cents.delete(); gray.delete(); dark.delete();
+  labels.delete(); stats.delete(); cents.delete(); gray.delete(); dark.delete(); value.delete();
   const out = lines.slice();
   for (const { r, mask } of shapes) {
     const { x, y, width: w, height: h } = r;
