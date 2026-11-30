@@ -1,16 +1,9 @@
-// Gytakusub – shared prompt + response parsing (extension background + web app).
-// ES module.
-import { explainApiError, limitsOf } from "./usage.js";
+// Gytakusub – what every reader is asked, and how its answer is read (extension background + web
+// app). The model call itself is the reader's (readers/index.js). ES module.
 import { LEFT_AS_DRAWN, normalizeItems, sliceGeometry, wordsOf, parseAnswer } from "./engine/contract.js";
 
 // The model-answer contract lives in the engine (engine/contract.js); kept here for callers.
 export { LEFT_AS_DRAWN, normalizeItems, sliceGeometry, wordsOf, parseAnswer };
-
-export const MODELS = [
-  { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 — fastest, cheapest" },
-  { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5 — better on dense / stylised pages" },
-  { id: "claude-opus-5-5", label: "Claude Opus 5.5 — best quality, most expensive" },
-];
 
 export function buildPrompt(settings, ctx, slice) {
   const glossary = settings.glossary.trim();
@@ -64,21 +57,10 @@ export function extractJson(text) {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
-export const API_URL = "https://api.anthropic.com/v1/messages";
-export const API_VERSION = "2023-06-01";
-export function apiHeaders(apiKey) {
-  return {
-    "content-type": "application/json",
-    "x-api-key": apiKey,
-    "anthropic-version": API_VERSION,
-    "anthropic-dangerous-direct-browser-access": "true",
-  };
-}
-
 /**
- * The answer's JSON Schema, sent as structured output (output_config.format):
- * the API then constrains the model's sampling to it, so the reply is always
- * valid JSON of this shape — a translation that quotes someone ("…") can no
+ * The answer's JSON Schema, sent as structured output where the reader has it (Claude:
+ * output_config.format): the API then constrains the model's sampling to it, so the reply is
+ * always valid JSON of this shape — a translation that quotes someone ("…") can no
  * longer break the parse. Every property is required and objects are closed,
  * as structured outputs require.
  */
@@ -97,120 +79,6 @@ export function answerSchema() {
   };
   const term = { type: "object", additionalProperties: false, properties: { source: { type: "string" }, translation: { type: "string" } }, required: ["source", "translation"] };
   return { type: "object", additionalProperties: false, properties: { items: { type: "array", items: item }, terms: { type: "array", items: term } }, required: ["items", "terms"] };
-}
-
-// Set when the API rejects structured output (an older model or API version):
-// later calls in this worker send the plain request, whose JSON is parsed leniently.
-let structuredRejected = false;
-
-/**
- * One Claude call for one prepared slice. Returns {items(raw), terms, usage, model, limits}: the
- * answer's token usage, the model that answered and the rate-limit headers (for usage.js).
- */
-export async function callClaude(settings, slice, ctx, fetchFn = fetch) {
-  const body = {
-    model: settings.model,
-    max_tokens: 8192, // billed per token used; a dense page with transcriptions needs ~3k
-    messages: [{
-      role: "user",
-      content: [
-        { type: "image", source: { type: "base64", media_type: slice.mediaType, data: slice.b64 } },
-        { type: "text", text: buildPrompt(settings, ctx, slice) },
-      ],
-    }],
-  };
-  const structured = !structuredRejected;
-  if (structured) body.output_config = { format: { type: "json_schema", schema: answerSchema() } };
-  const res = await fetchFn(API_URL, { method: "POST", headers: apiHeaders(settings.apiKey), body: JSON.stringify(body) });
-  if (!res.ok) {
-    let detail = "", hint = "";
-    try { const j = await res.json(); detail = j?.error?.message || JSON.stringify(j); hint = explainApiError(res.status, j); }
-    catch { detail = await res.text().catch(() => ""); hint = explainApiError(res.status); }
-    if (structured && res.status === 400 && /output_config|json_schema|schema|structured/i.test(detail)) {
-      console.warn("Gytakusub: structured output not accepted, using a plain request:", detail);
-      structuredRejected = true;
-      return callClaude(settings, slice, ctx, fetchFn);
-    }
-    throw new Error(`Claude API ${res.status}: ${detail}${hint ? " " + hint : ""}`);
-  }
-  const data = await res.json();
-  const text = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
-  // Say why there is nothing to read, rather than failing on the parse.
-  if (data.stop_reason === "refusal") throw new Error("Claude declined to translate this page (refusal)");
-  if (!text.trim()) throw new Error(`Empty model response (stop_reason: ${data.stop_reason ?? "none"})`);
-  // (an answer cut off, or whose JSON breaks partway, keeps its complete items: engine/contract.js)
-  let parsed;
-  try { parsed = parseAnswer(text); }
-  catch (e) {
-    if (data.stop_reason === "max_tokens") throw new Error(`Claude's answer was cut off (max_tokens, ${data.usage?.output_tokens ?? "?"} tokens)`);
-    console.warn("Gytakusub: unreadable model answer:", text.slice(0, 4000));
-    throw new Error(`Unreadable model answer (${e.message}; stop_reason: ${data.stop_reason ?? "none"})`);
-  }
-  const items = parsed.items;
-  const again = await checkCopies(settings, items, fetchFn);
-  return {
-    items,
-    terms: parsed.terms,
-    ...(parsed.salvaged != null ? { cut: parsed.salvaged } : {}), // its complete items, kept
-    usage: addUsage(data.usage || null, again),
-    model: data.model || settings.model,
-    limits: limitsOf(res.headers),
-  };
-}
-
-const addUsage = (a, b) => (!b ? a : { ...(a || {}), input_tokens: (a?.input_tokens || 0) + (b.input_tokens || 0), output_tokens: (a?.output_tokens || 0) + (b.output_tokens || 0) });
-
-
-/**
- * Lines Claude returned word for word as they are drawn (its "text" is its "source"). Haiku left a
- * Spanish line untranslated on two readings of the same page, though told never to; and a credits
- * page, already in English, was erased and lettered again with the same words (2.14). A single
- * word given back as drawn (a name, "Ah!") is marked `same` and stays as drawn (engine/layout.js:
- * like a line of only punctuation); asking about each would add a call to many pages. Longer lines
- * are asked again on their own, as text, in one call for the page: a line that comes back translated
- * takes the translation; one that comes back the same is already in the target language and is
- * marked `same`. A failed re-ask changes nothing.
- * @returns the re-ask's token usage, or null when there was nothing to ask
- */
-export async function checkCopies(settings, items, fetchFn = fetch) {
-  const copied = items.filter((it) => !LEFT_AS_DRAWN.has(it.kind) && wordsOf(it.text) && wordsOf(it.text) === wordsOf(it.source));
-  // one word as drawn: no space in it ("S-SENPAI?", "HARU-CHAN.", a link count as one; 2.14.1)
-  for (const it of copied) if (!/\s/u.test(String(it.source).trim())) it.same = true;
-  const ask = copied.filter((it) => !it.same);
-  if (!ask.length) return null;
-  try {
-    const { texts, usage } = await translateLines(settings, ask.map((it) => String(it.source)), fetchFn);
-    ask.forEach((it, i) => {
-      const t = texts[i];
-      if (typeof t === "string" && wordsOf(t) && wordsOf(t) !== wordsOf(it.source)) it.text = t;
-      else it.same = true;
-    });
-    return usage;
-  } catch (e) {
-    console.warn("Gytakusub: asking again for lines left untranslated failed", e);
-    return null;
-  }
-}
-
-/** One text-only call: each line translated, in order ({texts, usage}). */
-async function translateLines(settings, lines, fetchFn) {
-  const prompt = `Translate each of these lines from a comic page into ${settings.targetLang}. A line in any other language is translated, however short or stylised; a line already in ${settings.targetLang}, a name, or a sound written the same in ${settings.targetLang} stays exactly as it is.
-
-Lines (JSON):
-${JSON.stringify(lines)}
-
-Respond with ONLY a JSON object: {"texts":["...", ...]}, one entry per line, in the same order.`;
-  const body = {
-    model: settings.model,
-    max_tokens: 2048,
-    messages: [{ role: "user", content: prompt }],
-    ...(structuredRejected ? {} : { output_config: { format: { type: "json_schema", schema: { type: "object", additionalProperties: false, properties: { texts: { type: "array", items: { type: "string" } } }, required: ["texts"] } } } }),
-  };
-  const res = await fetchFn(API_URL, { method: "POST", headers: apiHeaders(settings.apiKey), body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`Claude API ${res.status}`);
-  const data = await res.json();
-  const parsed = extractJson((data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n"));
-  return { texts: Array.isArray(parsed.texts) ? parsed.texts : [], usage: data.usage || null };
 }
 
 /** Merge new terms / lines into a chapter context object (pure). */

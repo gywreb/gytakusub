@@ -29,7 +29,7 @@ const API_PORT = 8787, WEB_PORT = 8788, FETCHER_PORT = 8789, OLD_FETCHER_PORT = 
 execFileSync("sh", [path.join(root, "scripts/sync-shared.sh")], { stdio: "ignore" });
 const web = fs.mkdtempSync(path.join(os.tmpdir(), "gyt-web-"));
 fs.cpSync(path.join(root, "web"), web, { recursive: true });
-const pj = path.join(web, "prompt.js");
+const pj = path.join(web, "readers", "claude.js");
 fs.writeFileSync(pj, fs.readFileSync(pj, "utf8").replace(/export const API_URL = "[^"]+"/, `export const API_URL = "http://127.0.0.1:${API_PORT}/v1/messages"`));
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".onnx": "application/octet-stream", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".ttf": "font/ttf", ".wasm": "application/wasm", ".txt": "text/plain" };
@@ -40,7 +40,7 @@ const statik = http.createServer((req, res) => {
   fs.createReadStream(p).pipe(res);
 });
 await new Promise((r) => statik.listen(WEB_PORT, "127.0.0.1", r));
-const { srv: api, calls } = await startMock(API_PORT, pageImage, { badBoxes: process.argv.includes("--bad-boxes"), truth: pageImage.replace(/-page\.png$/, "-truth.json") });
+const { srv: api, calls, keys } = await startMock(API_PORT, pageImage, { badBoxes: process.argv.includes("--bad-boxes"), truth: pageImage.replace(/-page\.png$/, "-truth.json") });
 
 const browser = await chromium.launch({ channel: process.env.GYT_CHANNEL || "chromium", headless: true });
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
@@ -159,6 +159,22 @@ try {
   if (learnedMask ? !t.textMask?.ep : t.textMask) fail(`the learned text mask ${learnedMask ? "was on but did not run" : "ran while off"}: ` + JSON.stringify(t.textMask));
   console.log(`web report: ${names.length} files, ${(fs.statSync(zipPath).size / 1e6).toFixed(1)} MB, timing ${JSON.stringify(t)}`);
 } catch (e) { fail("the debug report could not be read: " + e.message); }
+
+// the key test in Settings (readers/index.js checkKey): one request of a few tokens, logged like an answer
+{
+  const logged = () => page.evaluate(async () => { const m = await import("./claude-usage.js"); const d = Object.values(m.readClaudeUsage().days || {})[0] || {}; return d["claude-haiku-5-5"]?.requests || 0; });
+  const before = await logged();
+  await page.click("#btnSettings");
+  await page.waitForSelector("#settings[open]");
+  await page.click("#sTest");
+  await page.waitForFunction(() => /\b(ok|err)\b/.test(document.getElementById("sMsg").className), null, { timeout: 10000 }).catch(() => {});
+  const msg = await page.evaluate(() => ({ cls: document.getElementById("sMsg").className, text: document.getElementById("sMsg").textContent }));
+  await page.locator("#sTest").scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(out, "web-key-test.png") });
+  await page.keyboard.press("Escape");
+  const now = await logged();
+  if (msg.cls !== "hint ok" || msg.text !== "Key works. Model claude-haiku-5-5 responded." || keys.length !== 1 || keys[0].maxTokens !== 8 || now !== before + 1) fail(`the key test should answer and be logged: ${JSON.stringify(msg)}, ${keys.length} request, logged ${before} → ${now}`);
+  console.log(`key test: "${msg.text}", logged ${before} → ${now} requests`);
+}
 
 // ---------- chapter link mode through the real fetcher ----------
 // The fetcher's handler on a local port; its outbound fetch is a fake web: two chapter pages on

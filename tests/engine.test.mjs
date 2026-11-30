@@ -8,6 +8,7 @@ import { analyze } from "../extension/engine/analyze.js";
 import { layout, tells } from "../extension/engine/layout.js";
 import { erase } from "../extension/engine/erase.js";
 import * as prompt from "../extension/prompt.js";
+import { readSlice } from "../extension/readers/index.js";
 import { loadLettering } from "./lettering-setup.mjs";
 
 loadLettering();
@@ -52,7 +53,7 @@ test("extractJson tolerates fences and prose", () => {
   assert.deepEqual(prompt.extractJson('Here you go:\n```json\n{"items":[],"terms":[]}\n```'), { items: [], terms: [] });
   assert.throws(() => prompt.extractJson("no json here"));
 });
-// callClaude against a fake API: what is asked for, and what each kind of answer becomes
+// a read (readers/index.js readSlice) against a fake Claude API: what is asked for, and what each kind of answer becomes
 {
   const settings = { model: "m", apiKey: "k", targetLang: "English", glossary: "", customPrompt: "", useContext: false };
   const slice = { b64: "x", mediaType: "image/jpeg", cw: 10, ch: 10, tagFrom: 1, tagTo: 2 };
@@ -65,8 +66,8 @@ test("extractJson tolerates fences and prose", () => {
   };
   const answer = { items: [{ tag: 1, box: [1, 2, 3, 4], kind: "bubble", size: "normal", source: "Dijo «basta» — dos veces", text: 'He said "stop" — twice' }], terms: [] };
   const good = [200, { content: [{ type: "text", text: JSON.stringify(answer) }], stop_reason: "end_turn" }];
-  const ok = await prompt.callClaude(settings, slice, ctx, fake(good));
-  test("callClaude asks for structured output: a closed schema, every property required", () => {
+  const ok = await readSlice(settings, slice, ctx, fake(good));
+  test("a read asks for structured output: a closed schema, every property required", () => {
     const f = sent[0].output_config?.format;
     assert.equal(f?.type, "json_schema");
     const walk = (o) => {
@@ -84,7 +85,7 @@ test("extractJson tolerates fences and prose", () => {
     const lines = (texts) => [200, { content: [{ type: "text", text: JSON.stringify({ texts }) }], stop_reason: "end_turn", usage: { input_tokens: 20, output_tokens: 10 } }];
     const line = (source, text, kind = "bubble") => ({ tag: 1, box: [1, 2, 3, 4], kind, size: "normal", source, text });
     sent.length = 0;
-    const copied = await prompt.callClaude(settings, slice, ctx, fake(page([line("No hay nada que no pueda crear!", "No hay nada que no pueda crear!"), line("TRANSLATOR\nSebasdgd", "TRANSLATOR Sebasdgd"), line("Luke...", "Luke..."), line("¡Ahí estás!", "There you are!"), line("BAM", "BAM", "sfx")]), lines(["There's nothing I can't create!", "TRANSLATOR Sebasdgd"])));
+    const copied = await readSlice(settings, slice, ctx, fake(page([line("No hay nada que no pueda crear!", "No hay nada que no pueda crear!"), line("TRANSLATOR\nSebasdgd", "TRANSLATOR Sebasdgd"), line("Luke...", "Luke..."), line("¡Ahí estás!", "There you are!"), line("BAM", "BAM", "sfx")]), lines(["There's nothing I can't create!", "TRANSLATOR Sebasdgd"])));
     test("a line given back untranslated is asked again and takes the translation", () => {
       assert.equal(copied.items[0].text, "There's nothing I can't create!");
       assert.ok(!copied.items[0].same);
@@ -102,13 +103,13 @@ test("extractJson tolerates fences and prose", () => {
       assert.deepEqual(copied.usage, { input_tokens: 120, output_tokens: 60 });
     });
     sent.length = 0;
-    const joined = await prompt.callClaude(settings, slice, ctx, fake(page([line("S-SENPAI?", "S-senpai?"), line("HARU-CHAN.", "Haru-chan."), line("HTTPS://BIT.LY/ZAPAMA", "https://bit.ly/zapama", "sign")])));
+    const joined = await readSlice(settings, slice, ctx, fake(page([line("S-SENPAI?", "S-senpai?"), line("HARU-CHAN.", "Haru-chan."), line("HTTPS://BIT.LY/ZAPAMA", "https://bit.ly/zapama", "sign")])));
     test("a name with a hyphen or a link is one word: kept as drawn without asking (2.14.1)", () => {
       assert.deepEqual(joined.items.map((i) => !!i.same), [true, true, true]);
       assert.equal(sent.length, 1);
     });
     sent.length = 0;
-    const failed = await prompt.callClaude(settings, slice, ctx, fake(page([line("No hay nada que no pueda crear!", "No hay nada que no pueda crear!")]), [529, { error: { message: "Overloaded" } }]));
+    const failed = await readSlice(settings, slice, ctx, fake(page([line("No hay nada que no pueda crear!", "No hay nada que no pueda crear!")]), [529, { error: { message: "Overloaded" } }]));
     test("asking again failing changes nothing: the page goes on", () => {
       assert.equal(failed.items[0].text, "No hay nada que no pueda crear!"); assert.ok(!failed.items[0].same);
     });
@@ -126,16 +127,16 @@ test("extractJson tolerates fences and prose", () => {
       assert.ok(dropped.every((d) => "tag" in d && "box" in d), "with where it was (3.3)");
     });
   }
-  const fails = async (...replies) => { try { await prompt.callClaude(settings, slice, ctx, fake(...replies)); return "no error"; } catch (e) { return e.message; } };
+  const fails = async (...replies) => { try { await readSlice(settings, slice, ctx, fake(...replies)); return "no error"; } catch (e) { return e.message; } };
   const refusal = await fails([200, { content: [], stop_reason: "refusal" }]);
   const cut = await fails([200, { content: [{ type: "text", text: '{"items":[{"tag":1,' }], stop_reason: "max_tokens", usage: { output_tokens: 8192 } }]);
   const empty = await fails([200, { content: [], stop_reason: "end_turn" }]);
   const garbled = await fails([200, { content: [{ type: "text", text: '{"items":[{"text":"a" "b"}]}' }], stop_reason: "end_turn" }]);
-  const kept = await prompt.callClaude(settings, slice, ctx, fake([200, { content: [{ type: "text", text: '{"items":[{"tag":1,"box":[1,2,3,4],"kind":"bubble","size":"normal","source":"a","text":"Hi there."},{"tag":2,"box":[5,6' }], stop_reason: "max_tokens", usage: { output_tokens: 8192 } }]));
+  const kept = await readSlice(settings, slice, ctx, fake([200, { content: [{ type: "text", text: '{"items":[{"tag":1,"box":[1,2,3,4],"kind":"bubble","size":"normal","source":"a","text":"Hi there."},{"tag":2,"box":[5,6' }], stop_reason: "max_tokens", usage: { output_tokens: 8192 } }]));
   test("an answer cut off keeps its complete items, and says how many (3.3)", () => {
     assert.equal(kept.items.length, 1); assert.equal(kept.items[0].text, "Hi there."); assert.equal(kept.cut, 1);
   });
-  test("callClaude names why an answer cannot be read (refusal, cut off, empty, garbled)", () => {
+  test("a read names why an answer cannot be read (refusal, cut off, empty, garbled)", () => {
     assert.match(refusal, /declined/);
     assert.match(cut, /cut off \(max_tokens, 8192/);
     assert.match(empty, /Empty model response \(stop_reason: end_turn\)/);
@@ -143,8 +144,8 @@ test("extractJson tolerates fences and prose", () => {
   });
   // last: the fallback is remembered for the rest of the process
   sent.length = 0;
-  const fallback = await prompt.callClaude(settings, slice, ctx, fake([400, { error: { message: "output_config.format: unsupported for this model" } }], good));
-  test("callClaude falls back to a plain request when structured output is rejected", () => {
+  const fallback = await readSlice(settings, slice, ctx, fake([400, { error: { message: "output_config.format: unsupported for this model" } }], good));
+  test("a read falls back to a plain request when structured output is rejected", () => {
     assert.equal(sent.length, 2);
     assert.ok(sent[0].output_config && !sent[1].output_config);
     assert.equal(fallback.items.length, 1);

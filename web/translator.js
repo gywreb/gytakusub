@@ -1,15 +1,15 @@
 // Gytakusub Web – translation pipeline. The page engine (OpenCV analysis,
 // stamps, erase, layout) runs in engine-worker.js; this module calls Claude
 // and draws the text, mirroring the extension's service worker + content script.
-import { callClaude, mergeContext, apiHeaders, API_URL, sliceGeometry } from "./prompt.js";
-import { limitsOf, explainApiError } from "./usage.js";
+import { mergeContext, sliceGeometry } from "./prompt.js";
+import { readSlice, checkKey } from "./readers/index.js";
 import { recordClaudeUsage, recordClaudePage } from "./claude-usage.js";
 import { letteringFor } from "./languages.js";
 import { t } from "./i18n.js";
 import { lamaAllowed, lamaSeen } from "./lama-guard.js";
 
 // every answer is logged as it arrives, so a page whose other slice fails still counts what it cost
-const callAndRecord = (settings, slice, ctx) => callClaude(settings, slice, ctx).then((r) => { recordClaudeUsage(r); return r; });
+const callAndRecord = (settings, slice, ctx) => readSlice(settings, slice, ctx).then((r) => { recordClaudeUsage(r); return r; });
 
 const GyText = globalThis.GyText;
 
@@ -236,12 +236,6 @@ export function renderPage(img, result, settings, look = {}, opts = {}) {
 }
 
 export async function testKey(settings) {
-  const res = await fetch(API_URL, {
-    method: "POST", headers: apiHeaders(settings.apiKey),
-    body: JSON.stringify({ model: settings.model, max_tokens: 8, messages: [{ role: "user", content: "Reply with OK" }] }),
-  });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) { const hint = explainApiError(res.status, j); throw new Error(`${res.status}: ${j?.error?.message || res.statusText}${hint ? " " + hint : ""}`); }
-  recordClaudeUsage({ usage: j.usage, model: j.model || settings.model, limits: limitsOf(res.headers) }); // the test costs a few tokens too
+  recordClaudeUsage(await checkKey(settings)); // the test costs a few tokens too
   return true;
 }

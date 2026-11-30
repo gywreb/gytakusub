@@ -18,7 +18,7 @@ export function extensionCopy(src, { apiUrl = null, grantAccess = true, autoBudg
     fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   }
   if (apiUrl) {
-    const pj = path.join(dir, "prompt.js");
+    const pj = path.join(dir, "readers", "claude.js");
     fs.writeFileSync(pj, fs.readFileSync(pj, "utf8").replace(/export const API_URL = "[^"]+"/, `export const API_URL = "${apiUrl}"`));
   }
   if (autoBudget != null) { // a small auto-translate budget, to reach it in a short test

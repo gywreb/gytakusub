@@ -4,7 +4,8 @@
 // layout after the model answers), call the Claude Messages API with vision,
 // cache translations, keep per-tab glossary context, relay keyboard commands.
 
-import { callClaude, mergeContext, sliceGeometry } from "./prompt.js";
+import { mergeContext, sliceGeometry } from "./prompt.js";
+import { readSlice, isBusy } from "./readers/index.js";
 import { addCall, addPage, emptyLog } from "./usage.js";
 import { preparePage, prefillPage, finishPage, warmInpainter, inpainterWarm, setEnginePrefs, releasePage } from "./engine/index.js";
 import { DEFAULT_SETTINGS, getSettings, CS_FILES, ensureContentScript } from "./settings.js";
@@ -349,12 +350,12 @@ const answering = new Map();
 /** Claude's answer for the page's slices: the results, the tokens, the new terms; cached. */
 async function askClaude(settings, job, tabId, cacheKey) {
   const ctx = await getTabCtx(tabId);
-  const call = (slice) => callClaude(settings, slice, ctx).then((r) => { recordUsage(r); return r; });
+  const call = (slice) => readSlice(settings, slice, ctx).then((r) => { recordUsage(r); return r; });
   const withRetry = async (slice) => {
     try { return await call(slice); }
     catch (e) {
       // a busy moment is worth one more try; a spent budget is not
-      if (/Claude API (429|529|503)/.test(e.message) && !/spend (cap|limit)/i.test(e.message)) { await new Promise((r) => setTimeout(r, 2500)); return call(slice); }
+      if (isBusy(e)) { await new Promise((r) => setTimeout(r, 2500)); return call(slice); }
       throw e;
     }
   };

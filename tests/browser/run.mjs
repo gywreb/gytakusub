@@ -30,7 +30,7 @@ if (segModel) {
 }
 
 // the answer takes 1.5 s, as a fast real one would: the time the engine fills the page's textured areas ahead in
-const { srv, calls } = await startMock(PORT, pageImage, { badBoxes: process.argv.includes("--bad-boxes"), truth: pageImage.replace(/-page\.png$/, "-truth.json"), delayMs: 1500 });
+const { srv, calls, keys } = await startMock(PORT, pageImage, { badBoxes: process.argv.includes("--bad-boxes"), truth: pageImage.replace(/-page\.png$/, "-truth.json"), delayMs: 1500 });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "gyt-prof-"));
 const context = await chromium.launchPersistentContext(profile, {
   // Branded Google Chrome ≥137 ignores --load-extension; Playwright's Chromium and
@@ -95,7 +95,7 @@ await translate(false); await waitLogs(3);
 await page.screenshot({ path: path.join(out, "3-cached.png") });
 
 // ---- Claude usage: every API answer is logged, and the popup and Options show it ----
-let usageOk = null;
+let usageOk = null, keyOk = null;
 if (!process.argv.includes("--bad-boxes")) {
   const log = await sw.evaluate(async () => (await chrome.storage.local.get("claudeUsage")).claudeUsage);
   const day = Object.values(log?.days || {})[0] || {}, m = day["claude-sonnet-5-5"] || {};
@@ -133,6 +133,16 @@ if (!process.argv.includes("--bad-boxes")) {
     // software GPU the pages drawn after the last call can take longer than that
     && (optAt - (log?.limits?.at || 0) < 5 * 60e3 ? /requests/.test(optText[3]) : optText[3] === "");
   console.log(`usage: ${m.requests} logged of ${calls.length} API calls, ≈$${m.cost}; popup "${popupText}"; options ${JSON.stringify(optText)}`);
+  // the key test in Options (readers/index.js checkKey): one request of a few tokens, logged like an answer
+  const kp = await context.newPage(); await kp.goto(`chrome-extension://${extId}/options.html`);
+  await kp.waitForFunction(() => !document.getElementById("testKey").disabled, null, { timeout: 5000 }).catch(() => {});
+  await kp.click("#testKey");
+  await kp.waitForFunction(() => /works|failed/i.test(document.getElementById("msg").textContent), null, { timeout: 10000 }).catch(() => {});
+  const keyMsg = await kp.textContent("#msg");
+  await kp.locator("#testKey").scrollIntoViewIfNeeded(); await kp.screenshot({ path: path.join(out, "options-key-test.png") }); await kp.close();
+  const after = Object.values((await sw.evaluate(async () => (await chrome.storage.local.get("claudeUsage")).claudeUsage))?.days || {})[0]?.["claude-sonnet-5-5"] || {};
+  keyOk = keyMsg === "Key works. Model claude-sonnet-5-5 responded." && keys.length === 1 && keys[0].maxTokens === 8 && after.requests === m.requests + 1 && after.input === (m.input || 0) + 10;
+  console.log(`key test: "${keyMsg}", ${keys.length} request, logged ${m.requests} → ${after.requests} requests`);
 }
 
 // ---- peek + edit (first scenario only) ----
@@ -240,6 +250,7 @@ if (!reportOk) { failures++; console.log("FAIL: diagnostic report incomplete: " 
 if (!zipOk) { failures++; console.log("FAIL: export zip missing files or corrupt: " + JSON.stringify(exp).slice(0, 200)); }
 if (tocOk === false) { failures++; console.log("FAIL: the Options side nav did not stay on screen or mark the section in view"); }
 if (usageOk === false) { failures++; console.log("FAIL: the Claude usage log, popup or Options did not match the API calls"); }
+if (keyOk === false) { failures++; console.log("FAIL: the key test in Options did not answer, or was not logged"); }
 if (peekChanged === false) { failures++; console.log("FAIL: hovering a bubble did not reveal the original"); }
 if (editOk === false) { failures++; console.log("FAIL: editing a line did not change the overlay"); }
 if (persisted === false) { failures++; console.log("FAIL: the edited line did not survive a reload"); }

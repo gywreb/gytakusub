@@ -37,5 +37,6 @@ eq(problems({ "extension/options.html": `<script type="module" src="engine/layou
 eq(problems({ "extension/engine/page.js": `import { t } from "../prompt.js";` }), 1); // the engine reaching out
 eq(problems({ "extension/engine/contract.js": `import { t } from "./page.js";` }), 1); // the contract loading the engine
 eq(problems({ "web/sw.js": `const SHELL = ["./engine/index.js", "./engine/contract.js"];` }), 1); // a module the offline cache lacks
+eq(problems({ "extension/readers/claude.js": ``, "web/sw.js": `const SHELL = ["./engine/index.js", "./engine/contract.js", "./engine/page.js"];` }), 1); // a reader the offline cache lacks
 
 console.log(`engine-contract: ${checks} checks passed`);

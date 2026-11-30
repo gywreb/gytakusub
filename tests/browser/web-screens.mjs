@@ -29,7 +29,7 @@ const API_PORT = 8801, WEB_PORT = 8802;
 execFileSync("sh", [path.join(root, "scripts/sync-shared.sh")], { stdio: "ignore" });
 const web = fs.mkdtempSync(path.join(os.tmpdir(), "gyt-web-"));
 fs.cpSync(path.join(root, "web"), web, { recursive: true });
-const pj = path.join(web, "prompt.js");
+const pj = path.join(web, "readers", "claude.js");
 fs.writeFileSync(pj, fs.readFileSync(pj, "utf8").replace(/export const API_URL = "[^"]+"/, `export const API_URL = "http://127.0.0.1:${API_PORT}/v1/messages"`));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".ttf": "font/ttf" };
 const statik = http.createServer((req, res) => {
