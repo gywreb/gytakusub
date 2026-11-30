@@ -52,7 +52,12 @@ const learnedMask = !process.argv.includes("--rules");
 await page.addInitScript((learnedMask) => localStorage.setItem("gytakusub.settings", JSON.stringify({ apiKey: "sk-ant-test", useContext: false, learnedTextMask: learnedMask })), learnedMask);
 await page.goto(`http://127.0.0.1:${WEB_PORT}/`);
 await page.setInputFiles("#file", pageImage);
-await page.waitForSelector(".page canvas.translated", { timeout: 60000 });
+await page.waitForSelector(".page canvas.translated", { timeout: 60000 }).catch(async (e) => {
+  // say what the page showed, so a failure in CI can be read from its log
+  console.log("page errors:", errors.join(" | ") || "none");
+  console.log("page status:", await page.$$eval(".page .status, .toast", (els) => els.map((el) => el.textContent.trim()).filter(Boolean).join(" | ")).catch(() => "?"));
+  throw e;
+});
 await page.waitForTimeout(300);
 const status = await page.$eval(".page .status", (el) => ({ text: el.textContent, hidden: el.hidden, cls: el.className }));
 await page.screenshot({ path: path.join(out, "web-translated.png"), fullPage: true });
