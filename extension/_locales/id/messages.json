@@ -820,5 +820,20 @@
  },
  "api_err_overloaded": {
   "message": "Claude sedang kelebihan beban. Coba lagi dalam semenit."
+ },
+ "gemini_err_key": {
+  "message": "Google menolak kunci API Gemini. Periksa kuncinya, atau buat yang baru di Google AI Studio."
+ },
+ "gemini_err_daily": {
+  "message": "Batas harian gratis model ini sudah habis. Batas diatur ulang tengah malam waktu Pasifik."
+ },
+ "gemini_err_rate": {
+  "message": "Terlalu banyak permintaan menit ini untuk model ini. Coba lagi semenit lagi."
+ },
+ "gemini_err_busy": {
+  "message": "Gemini sedang kelebihan beban. Coba lagi semenit lagi."
+ },
+ "gemini_err_region": {
+  "message": "API Gemini dari Google, atau tingkat gratisnya, tidak tersedia di tempatmu."
  }
 }

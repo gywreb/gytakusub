@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Cerrar la comprobación"
  },
+ "web_check_model": {
+  "message": "Modelo que comprobar"
+ },
+ "web_check_key_gemini": {
+  "message": "Clave de la API de Gemini"
+ },
+ "web_check_get_key": {
+  "message": "Consigue una clave gratis en Google AI Studio"
+ },
+ "web_check_gemini_note": {
+  "message": "El nivel gratuito de Google usa lo que recibe para mejorar sus productos: estas páginas son generadas, sin manga. En el nivel gratuito la comprobación no cuesta nada, pero Google limita las solicitudes gratuitas al día (AI Studio muestra las tuyas). Cuando se agotan las del día, la comprobación se para y sigue donde se quedó después de la medianoche, hora del Pacífico. El coste que se muestra es a precios del nivel de pago."
+ },
+ "web_check_no_key": {
+  "message": "Añade arriba la clave de la API de Gemini y luego empieza."
+ },
  "web_check_intro": {
   "message": "{model} lee {pages} páginas que genera la app (nada de manga), y lo que lee se puntúa contra sus respuestas conocidas: las líneas que encuentra, sus marcas, recuadros y tipos, y sus palabras. Usa tu clave y cuesta lo que cueste leer esas páginas. Puedes parar cuando quieras y seguir más tarde."
  },

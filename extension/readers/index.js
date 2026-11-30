@@ -3,16 +3,18 @@
 // and the rate limits come out. Each reader (readers/<id>.js) carries only its own transport: what
 // to ask (prompt.js) and how an answer is read are the same for all of them.
 //
-// A reader exports: id, name, models [{id, label}], ask(settings, {image, prompt, schema,
-// maxTokens}, fetchFn) → {text, stop: "refusal"|"cut"|"end", stopReason, usage, model, limits}
-// (usage in Claude's shape: input_tokens, output_tokens, …), and checkKey(settings, fetchFn) →
-// {usage, model, limits}. A failed request throws an Error; `busy` on it means one more try later
-// may work.
+// A reader exports: id, name, models [{id, label}], optionally `boxes` (the way it is asked to
+// write its boxes, engine/contract.js BOX_WAYS; the contract's when absent), ask(settings, {image,
+// prompt, schema, maxTokens}, fetchFn) → {text, stop: "refusal"|"cut"|"end", stopReason, why?,
+// usage, model, limits} (usage in Claude's shape: input_tokens, output_tokens, …; why: what it
+// refused for), and checkKey(settings, fetchFn) → {usage, model, limits}. A failed request throws
+// an Error; `busy` on it means one more try later may work, `retryAfter` (ms) when to try.
 import * as claude from "./claude.js";
-import { LEFT_AS_DRAWN, wordsOf, parseAnswer } from "../engine/contract.js";
+import * as gemini from "./gemini.js";
+import { LEFT_AS_DRAWN, wordsOf, parseAnswer, CONTRACT_WAY } from "../engine/contract.js";
 import { buildPrompt, answerSchema, extractJson } from "../prompt.js";
 
-export const readers = { claude };
+export const readers = { claude, gemini };
 
 /** The reader the settings choose (Claude unless they name another). */
 export function readerFor(settings) {
@@ -21,23 +23,27 @@ export function readerFor(settings) {
   return reader;
 }
 
+/** The reader whose models include `model` (null if none does). */
+export const readerOfModel = (model) => Object.values(readers).find((r) => r.models.some((m) => m.id === model)) || null;
+
 /** Whether a failed read is worth one more try (busy or overloaded, not a spent budget). */
 export const isBusy = (e) => e?.busy === true;
 
 /**
- * One read of one prepared slice. Returns {items(raw), terms, cut?, usage, model, limits}: the
- * answer's token usage, the model that answered and the rate-limit headers (for usage.js).
+ * One read of one prepared slice. Returns {items(raw), terms, cut?, usage, model, limits, boxes?}:
+ * the answer's token usage, the model that answered, the rate-limit headers (for usage.js), and the
+ * way its boxes were asked for when not the contract's (the engine reads them that way: checkAnswer).
  */
 export async function readSlice(settings, slice, ctx, fetchFn = fetch) {
   const reader = readerFor(settings);
   const answer = await reader.ask(settings, {
     image: { mediaType: slice.mediaType, b64: slice.b64 },
-    prompt: buildPrompt(settings, ctx, slice),
+    prompt: buildPrompt(settings, ctx, slice, reader.boxes),
     schema: answerSchema(),
     maxTokens: 8192, // billed per token used; a dense page with transcriptions needs ~3k
   }, fetchFn);
   // Say why there is nothing to read, rather than failing on the parse.
-  if (answer.stop === "refusal") throw new Error(`${reader.name} declined to translate this page (refusal)`);
+  if (answer.stop === "refusal") throw new Error(`${reader.name} declined to translate this page (${answer.why || "refusal"})`);
   if (!answer.text.trim()) throw new Error(`Empty model response (stop_reason: ${answer.stopReason ?? "none"})`);
   // (an answer cut off, or whose JSON breaks partway, keeps its complete items: engine/contract.js)
   let parsed;
@@ -56,6 +62,7 @@ export async function readSlice(settings, slice, ctx, fetchFn = fetch) {
     usage: addUsage(answer.usage, again),
     model: answer.model,
     limits: answer.limits,
+    ...(reader.boxes && reader.boxes !== CONTRACT_WAY ? { boxes: reader.boxes } : {}),
   };
 }
 

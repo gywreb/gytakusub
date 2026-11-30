@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "关闭检查"
  },
+ "web_check_model": {
+  "message": "要检查的模型"
+ },
+ "web_check_key_gemini": {
+  "message": "Gemini API 密钥"
+ },
+ "web_check_get_key": {
+  "message": "在 Google AI Studio 免费获取密钥"
+ },
+ "web_check_gemini_note": {
+  "message": "Google 的免费层级会用收到的内容改进其产品:这些页面由应用生成,不含漫画。在免费层级,检查不花钱,但 Google 限制每天的免费请求数(AI Studio 会显示你的额度)。当天的额度用完后,检查会停止,并在太平洋时间午夜之后从停下的地方继续。显示的费用按付费层级的价格计算。"
+ },
+ "web_check_no_key": {
+  "message": "请先在上面填写 Gemini API 密钥,再开始。"
+ },
  "web_check_intro": {
   "message": "{model} 会读取应用生成的 {pages} 页(不是漫画),并把读到的内容与已知答案对照评分:找到的行,它们的编号、框和类型,以及文字。检查使用你的密钥,费用与读取这些页面相同。可以随时停止,稍后继续。"
  },

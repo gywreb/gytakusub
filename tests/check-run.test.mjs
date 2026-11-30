@@ -63,6 +63,17 @@ await test("a busy answer is tried again", async () => {
   assert.equal(run.pages.length, 3); assert.equal(calls, 4);
 });
 
+await test("a provider's own wait is kept (Gemini's per-minute limit), and a daily limit stops the run", async () => {
+  let calls = 0; const t0 = Date.now();
+  const read = async (s, slice) => { if (++calls === 1) throw Object.assign(new Error("Gemini API 429: quota"), { status: 429, busy: true, retryAfter: 80 }); return { ...exact(slice), boxes: "grid-yx-corners" }; };
+  const run = await runCheck(newRun(set, settings, "4.3.0"), { set, settings, prepare, read, save: async () => {}, fetchFn, pause: 1 });
+  assert.ok(Date.now() - t0 >= 80); assert.equal(run.pages.length, 3);
+  assert.equal(run.pages[0].slices[0].answer.boxes, "grid-yx-corners"); // the engine and the scores read its boxes that way
+  const daily = async () => { throw Object.assign(new Error("Gemini API 429: daily"), { status: 429, busy: false, daily: true }); };
+  const stopped = await runCheck(newRun(set, settings, "4.3.0"), { set, settings, prepare, read: daily, save: async () => {}, fetchFn, pause: 1 });
+  assert.equal(stopped.pages.length, 0); assert.equal(stopped.stopped.why, "provider"); assert.equal(stopped.stopped.status, 429);
+});
+
 await test("a refused key or budget stops the run; it picks up where it stopped", async () => {
   let calls = 0;
   const read = async (s, slice) => { if (++calls === 2) throw Object.assign(new Error("Claude API 400: Your credit balance is too low"), { status: 400, busy: false }); return exact(slice); };

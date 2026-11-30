@@ -820,5 +820,20 @@
  },
  "api_err_overloaded": {
   "message": "Claude は現在混み合っています。1 分後にもう一度お試しください。"
+ },
+ "gemini_err_key": {
+  "message": "Google が Gemini API キーを拒否しました。キーを確認するか、Google AI Studio で新しく作成してください。"
+ },
+ "gemini_err_daily": {
+  "message": "このモデルの無料の1日の上限に達しました。太平洋時間の午前0時にリセットされます。"
+ },
+ "gemini_err_rate": {
+  "message": "このモデルへの今の1分間のリクエストが多すぎます。1分後にもう一度お試しください。"
+ },
+ "gemini_err_busy": {
+  "message": "Gemini は現在混み合っています。1分後にもう一度お試しください。"
+ },
+ "gemini_err_region": {
+  "message": "Google の Gemini API、またはその無料枠は、お住まいの地域では提供されていません。"
  }
 }

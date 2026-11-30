@@ -2,7 +2,9 @@
 // pages drawn here (bench/check-set.mjs) are served at a pinned "commit", and a mock Claude answers
 // each page with its exact lines (no marks). The check shows what it will take, runs, stops when
 // asked and goes on where it stopped, scores every line, keeps the run across a reload, and exports
-// a results file without the key. Screenshots: desktop light, phone dark.
+// a results file without the key. Then Gemini (4.3): picked in the check, it asks for its own key
+// (kept with the settings), a mock Gemini answers with boxes on its 0–1000 grid, a daily limit stops
+// the run until it goes on, and every line is returned. Screenshots: desktop light, phone dark.
 // Usage: node web-check.mjs [--out /tmp/gyt-browser/web-check]
 import fs from "node:fs";
 import os from "node:os";
@@ -31,6 +33,8 @@ const web = fs.mkdtempSync(path.join(os.tmpdir(), "gyt-web-"));
 fs.cpSync(path.join(root, "web"), web, { recursive: true });
 const pj = path.join(web, "readers", "claude.js");
 fs.writeFileSync(pj, fs.readFileSync(pj, "utf8").replace(/export const API_URL = "[^"]+"/, `export const API_URL = "http://127.0.0.1:${API_PORT}/v1/messages"`));
+const gj = path.join(web, "readers", "gemini.js");
+fs.writeFileSync(gj, fs.readFileSync(gj, "utf8").replace(/export const API_BASE = "[^"]+"/, `export const API_BASE = "http://127.0.0.1:${API_PORT}/v1beta/models/"`));
 fs.writeFileSync(path.join(web, "check", "sets.js"), `export const BASE = "http://127.0.0.1:${SET_PORT}/";
 export const SETS = { "reading-1": { commit: "local", sha256: "${crypto.createHash("sha256").update(setJson).digest("hex")}", pages: 3, lines: ${set.pages.reduce((n, p) => n + p.lines.length, 0)}, bytes: ${bytes} } };
 export const DEFAULT_SET = "reading-1";
@@ -50,11 +54,27 @@ await new Promise((r) => setServer.listen(SET_PORT, "127.0.0.1", r));
 
 // a mock Claude: the n-th page asked about gets the n-th page's lines, exactly, without marks (the
 // check reads one page at a time, in order); each answer takes a moment, so the test can stop it
-let asked = 0;
-const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+let asked = 0, geminiAsked = 0, geminiDaily = false;
+const geminiSeen = [];
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 const api = http.createServer((req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
   let body = ""; req.on("data", (d) => (body += d)); req.on("end", () => {
+    if (req.url.startsWith("/v1beta/models/")) { // Gemini: the n-th page's lines, boxes on its 0–1000 grid
+      const j = JSON.parse(body);
+      geminiSeen.push({ url: req.url, key: req.headers["x-goog-api-key"], store: j.store, schema: !!j.generationConfig?.responseJsonSchema });
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      if (geminiDaily) {
+        res.writeHead(429, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ error: { code: 429, message: "You exceeded your current quota.", status: "RESOURCE_EXHAUSTED", details: [{ "@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{ quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" }] }] } }));
+      }
+      const page = set.pages[Math.min(geminiAsked++, set.pages.length - 1)];
+      const items = page.lines.map((l) => { const [x, y, w, h] = l.box; return { tag: null, box: [y / page.H * 1000, x / page.W * 1000, (y + h) / page.H * 1000, (x + w) / page.W * 1000].map(Math.round), kind: l.kind === "free" ? "sign" : l.kind, size: "normal", source: l.text, text: "Translated line." }; });
+      return setTimeout(() => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify({ items, terms: [] }) }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 2900, candidatesTokenCount: 400 }, modelVersion: "gemini-3.5-flash-lite" }));
+      }, 600);
+    }
     const j = JSON.parse(body), content = j.messages[0].content;
     const page = set.pages[Math.min(asked, set.pages.length - 1)];
     if (Array.isArray(content)) asked++;
@@ -134,7 +154,38 @@ await page.screenshot({ path: path.join(out, "check-phone-dark.png") });
 await page.$eval("#check .sheet-body", (el) => el.scrollTo(0, el.scrollHeight)); await page.waitForTimeout(200);
 await page.screenshot({ path: path.join(out, "check-phone-dark-scores.png") });
 
-const real = errors.filter((e) => !/favicon|404/.test(e));
+// ---------- Gemini (4.3) ----------
+await page.setViewportSize({ width: 1100, height: 1300 }); await page.emulateMedia({ colorScheme: "light" });
+await page.selectOption("#ckModel", "gemini-3.5-flash-lite");
+await page.waitForFunction(() => !document.getElementById("ckKeyField").hidden && !document.getElementById("ckNote").hidden && !document.getElementById("ckRun").hidden, null, { timeout: 15000 });
+const gFacts = { pages: await text("#ckPages"), cost: await text("#ckCost"), run: await text("#ckRun") };
+if (gFacts.pages !== "3" || gFacts.run !== "Start" || !/^About \$/.test(gFacts.cost)) fail(`Gemini starts a run of its own: ${JSON.stringify(gFacts)}`);
+await page.click("#ckRun");
+await page.waitForFunction(() => /Gemini API key above/.test(document.getElementById("ckStatus").textContent), null, { timeout: 5000 }).catch(() => fail("without a Gemini key, the check should ask for one"));
+await page.screenshot({ path: path.join(out, "check-gemini.png") });
+await page.fill("#ckKey", "AIza-test-gemini"); await page.dispatchEvent("#ckKey", "change");
+const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("gytakusub.settings") || "{}").geminiKey);
+if (saved !== "AIza-test-gemini") fail(`the Gemini key should be kept with the settings: ${saved}`);
+// a daily limit after the first page stops the run; it goes on where it stopped
+await page.click("#ckRun");
+await page.waitForFunction(() => document.getElementById("ckProgress").value >= 1, null, { timeout: 60000 });
+geminiDaily = true;
+await page.waitForFunction(() => /^Stopped \(Gemini API 429/.test(document.getElementById("ckStatus").textContent), null, { timeout: 60000 });
+const daily = await text("#ckStatus");
+console.log("gemini stopped:", daily);
+if (!/resets at midnight Pacific time/.test(daily) || !/picks up at page [23]\.$/.test(daily)) fail(`a daily limit should stop the run, saying when it resets: ${daily}`);
+geminiDaily = false;
+await page.click("#ckRun");
+await page.waitForFunction(() => /^Done/.test(document.getElementById("ckStatus").textContent), null, { timeout: 90000 });
+const gRows = await page.$$eval("#ckScores tbody tr", (trs) => Object.fromEntries(trs.map((tr) => [tr.cells[0].textContent, tr.cells[1].textContent])));
+console.log("gemini done:", JSON.stringify(gRows));
+if (gRows["Lines returned"] !== "100.0%" || gRows["Wrong mark"] !== "0.0%" || gRows["Boxes written another way"] !== "0.0%") fail(`Gemini's grid boxes should be read as asked, every line returned: ${JSON.stringify(gRows)}`);
+if (!geminiSeen.length || geminiSeen.some((g) => g.key !== "AIza-test-gemini" || g.store !== false || !g.schema || !g.url.startsWith("/v1beta/models/gemini-3.5-flash-lite:generateContent"))) fail(`Gemini's requests: ${JSON.stringify(geminiSeen.slice(0, 2))}`);
+// the Claude run is still there, on its own
+await page.selectOption("#ckModel", "claude-haiku-5-5");
+await page.waitForFunction(() => /^Done: 3 pages/.test(document.getElementById("ckStatus").textContent) && document.getElementById("ckKeyField").hidden, null, { timeout: 15000 }).catch(() => fail("each model keeps its own run"));
+
+const real = errors.filter((e) => !/favicon|404|429/.test(e));
 if (real.length) fail("page errors: " + real.join(" | "));
 await browser.close(); api.close(); statik.close(); setServer.close();
 fs.rmSync(web, { recursive: true, force: true }); fs.rmSync(sets, { recursive: true, force: true });

@@ -4,6 +4,19 @@ All notable changes to Gytakusub are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [4.3.0] — 2026-11-30
+
+### Added
+- **Gemini in Check this model** (web app). Pick Gemini 3.5 Flash-Lite, 3.1 Flash-Lite, 3.6 Flash or 3.8 Flash and enter a Gemini API key (there's a link to get a free one in Google AI Studio). The check then reads its 150 pages with Gemini through Google's own API. A note says that Google's free tier uses what it is sent to improve its products (these pages are generated, no manga), that free requests are limited a day, and that the costs shown are the paid tier's. A daily limit stops the run, which picks up after midnight Pacific time. Each model keeps its own run. Gemini isn't offered for translating yet: that comes once models are checked. [ADR 0034](docs/adr/0034-the-gemini-reader.md)
+- Error hints for Gemini (a refused key, a daily or per-minute limit, overload, a region Google doesn't serve), in 10 languages.
+
+### Development
+- `extension/readers/gemini.js`: generateContent with the image before the prompt, JSON output against the answer's schema, each model's lowest thinking level, `store: false`, refusals named by Google's reason, and a feature a model turns down asked again without. Thinking tokens are counted as output, and the key test costs no tokens.
+- Gemini is asked for its own boxes ([y_min, x_min, y_max, x_max] on a 0–1000 grid). The engine reads an answer's boxes the way its reader was asked for them (`checkAnswer` and `boxWay` take `asked`), and still notices another way. Claude's prompt and requests are unchanged (the 4.1 recording matches), and so are the bench's pages.
+- Gemini's paid prices (`OTHER_PRICES` in `usage.js`), with Flash's introductory price ending on 31 December.
+- The check's runner waits as long as the provider asks (up to two minutes) before trying a busy answer again, and stops on a daily limit.
+- Tests: `reader-gemini.test.mjs` (10 cases against a fake API shaped as Google documents it); `browser/web-check.mjs` also checks Gemini end to end with a mock.
+
 ## [4.2.0] — 2026-11-30
 
 ### Added

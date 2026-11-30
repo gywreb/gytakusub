@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Close the check"
  },
+ "web_check_model": {
+  "message": "Model to check"
+ },
+ "web_check_key_gemini": {
+  "message": "Gemini API key"
+ },
+ "web_check_get_key": {
+  "message": "Get a free key in Google AI Studio"
+ },
+ "web_check_gemini_note": {
+  "message": "Google's free tier uses what it is sent to improve its products: these pages are generated, with no manga. On the free tier the check costs nothing, but Google limits free requests a day (AI Studio shows yours). When the day's are used, the check stops and goes on where it stopped after midnight Pacific time. The cost shown is at the paid tier's prices."
+ },
+ "web_check_no_key": {
+  "message": "Add the Gemini API key above, then start."
+ },
  "web_check_intro": {
   "message": "{model} reads {pages} pages the app generated (no manga), and what it reads is scored against their known answers: the lines it finds, their marks, boxes and kinds, and their words. It runs on your key and costs what reading those pages costs. Stop at any time and go on later."
  },

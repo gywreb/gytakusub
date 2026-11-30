@@ -820,5 +820,20 @@
  },
  "api_err_overloaded": {
   "message": "지금 Claude에 요청이 몰려 있습니다. 1분 뒤에 다시 시도하세요."
+ },
+ "gemini_err_key": {
+  "message": "Google이 Gemini API 키를 거부했습니다. 키를 확인하거나 Google AI Studio에서 새로 만드세요."
+ },
+ "gemini_err_daily": {
+  "message": "이 모델의 무료 일일 한도를 다 썼습니다. 태평양 시간 자정에 초기화됩니다."
+ },
+ "gemini_err_rate": {
+  "message": "이 모델에 이번 1분 동안 요청이 너무 많습니다. 1분 뒤에 다시 시도하세요."
+ },
+ "gemini_err_busy": {
+  "message": "Gemini가 지금 과부하 상태입니다. 1분 뒤에 다시 시도하세요."
+ },
+ "gemini_err_region": {
+  "message": "Google의 Gemini API 또는 무료 등급은 현재 지역에서 제공되지 않습니다."
  }
 }

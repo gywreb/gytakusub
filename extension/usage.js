@@ -32,12 +32,28 @@ export const PRICES = {
   "claude-opus-5-5": { label: "Claude Opus 5.5", tiers: [{ upTo: Infinity, row: "Claude Opus 5.5", input: 4, write5m: 5, write1h: 8, read: 0.20, output: 20 }] },
 };
 
+// Other providers' prices (5.0), in USD per million tokens, from each one's page as of `checked`
+// (the weekly check reads only Anthropic's). A row with `until` holds through that day (UTC); the
+// next row is the price after it. Gemini's are its paid tier's: its free tier costs nothing, within
+// daily limits, and the app can't tell which tier a key is on.
+export const GEMINI_PRICE_SOURCE = "https://ai.google.dev/gemini-api/docs/pricing";
+const gemini = (label, rows) => ({ label, source: GEMINI_PRICE_SOURCE, checked: "2026-11-30", tiers: rows.map((r) => ({ upTo: Infinity, write5m: 0, write1h: 0, read: 0, ...r })) });
+export const OTHER_PRICES = {
+  "gemini-3.8-flash": gemini("Gemini 3.8 Flash", [{ until: "2026-12-31", input: 0.75, output: 3.75 }, { input: 1.50, output: 7.50 }]),
+  "gemini-3.6-flash": gemini("Gemini 3.6 Flash", [{ until: "2026-12-31", input: 0.75, output: 3.75 }, { input: 1.50, output: 7.50 }]),
+  "gemini-3.5-flash-lite": gemini("Gemini 3.5 Flash-Lite", [{ input: 0.30, output: 2.50 }]),
+  "gemini-3.1-flash-lite": gemini("Gemini 3.1 Flash-Lite", [{ input: 0.25, output: 1.50 }]),
+};
+const priceKeys = () => [...Object.keys(PRICES), ...Object.keys(OTHER_PRICES)];
+const priceAt = (k) => PRICES[k] || OTHER_PRICES[k];
+
 /** The price list entry for a model id ("claude-sonnet-5-5", or a dated id that starts with it). */
 export function priceOf(model) {
   if (!model) return null;
-  if (PRICES[model]) return PRICES[model];
-  const base = Object.keys(PRICES).find((k) => model.startsWith(k + "-"));
-  return base ? PRICES[base] : null;
+  if (priceAt(model)) return priceAt(model);
+  // the longest match: "gemini-3.5-flash-lite-001" is Flash-Lite's, not some shorter name's
+  const base = priceKeys().filter((k) => model.startsWith(k + "-")).sort((a, b) => b.length - a.length)[0];
+  return base ? priceAt(base) : null;
 }
 
 /** An API answer's `usage` as plain numbers: {input, output, read, write5m, write1h}. */
@@ -54,13 +70,13 @@ export function tokensOf(u = {}) {
   };
 }
 
-/** Estimated USD for one request, or null when the model is not in the price list. */
-export function costOf(model, usage) {
+/** Estimated USD for one request made at `at`, or null when the model is not in the price list. */
+export function costOf(model, usage, at = Date.now()) {
   const p = priceOf(model);
   if (!p) return null;
   const t = tokensOf(usage);
-  const prompt = t.input + t.read + t.write5m + t.write1h;
-  const r = p.tiers.find((x) => prompt <= x.upTo);
+  const prompt = t.input + t.read + t.write5m + t.write1h, day = utcDay(at);
+  const r = p.tiers.find((x) => prompt <= x.upTo && (!x.until || day <= x.until));
   return (t.input * r.input + t.write5m * r.write5m + t.write1h * r.write1h + t.read * r.read + t.output * r.output) / 1e6;
 }
 
@@ -91,14 +107,14 @@ export function emptyLog() { return { v: 1, days: {}, limits: null }; }
 /** The price-list id for a model id the API reported (a dated id groups with its alias). */
 export function modelKey(model) {
   if (!model) return "unknown";
-  return Object.keys(PRICES).find((k) => model === k || model.startsWith(k + "-")) || model;
+  return priceKeys().filter((k) => model === k || model.startsWith(k + "-")).sort((a, b) => b.length - a.length)[0] || model;
 }
 
 /** A copy of `log` with one request added (pure). `limits` as limitsOf() gives them, or null. */
 export function addCall(log, { model: reported, usage, limits = null, at = Date.now() }) {
   const model = modelKey(reported);
   const out = { v: 1, days: { ...(log?.days || {}) }, limits: log?.limits || null };
-  const day = utcDay(at), t = tokensOf(usage || {}), cost = costOf(model, usage || {});
+  const day = utcDay(at), t = tokensOf(usage || {}), cost = costOf(model, usage || {}, at);
   const d = { ...(out.days[day] || {}) };
   const m = { requests: 0, input: 0, output: 0, read: 0, write5m: 0, write1h: 0, cost: 0, unpriced: 0, ...(d[model] || {}) };
   m.requests++;

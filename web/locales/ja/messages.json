@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "チェックを閉じる"
  },
+ "web_check_model": {
+  "message": "チェックするモデル"
+ },
+ "web_check_key_gemini": {
+  "message": "Gemini API キー"
+ },
+ "web_check_get_key": {
+  "message": "Google AI Studio で無料のキーを取得"
+ },
+ "web_check_gemini_note": {
+  "message": "Google の無料枠は、送られた内容を Google の製品の改善に使います。これらのページはアプリが生成したもので、漫画は含まれません。無料枠ではチェックの費用はかかりませんが、Google は1日の無料リクエスト数を制限しています(上限は AI Studio で確認できます)。その日の分を使い切るとチェックは止まり、太平洋時間の午前0時を過ぎると止まったところから続けられます。表示される費用は有料枠の料金です。"
+ },
+ "web_check_no_key": {
+  "message": "上で Gemini API キーを入力してから開始してください。"
+ },
  "web_check_intro": {
   "message": "{model} がアプリで生成した {pages} ページ(漫画ではありません)を読み、読んだ内容を既知の正解と照らして採点します。見つけた行、その番号・枠・種類、そして文字です。あなたのキーを使い、これらのページを読むのと同じ費用がかかります。いつでも止めて、後で続けられます。"
  },

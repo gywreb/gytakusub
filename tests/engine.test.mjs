@@ -178,6 +178,15 @@ test("normalizeItems maps slice pixels to page fractions and validates tags", ()
       c.items.forEach((it, i) => assert.ok(Math.abs(it.box[0] * 400 - px[i][0]) < 1 && Math.abs(it.box[1] * 300 - px[i][1]) < 1 && Math.abs(it.box[2] * 400 - px[i][2]) < 1, `${way}: box ${i}`));
     }
   });
+  test("a reader asked for another way (Gemini's): read that way, no problem; still noticed if it writes the contract's", () => {
+    const c = checkAnswer(answer(ways["grid-yx-corners"]), s, 400, 300, found, null, "grid-yx-corners");
+    assert.deepEqual(c.problems, []); assert.equal(c.way, "grid-yx-corners");
+    c.items.forEach((it, i) => assert.ok(Math.abs(it.box[0] * 400 - px[i][0]) < 1 && Math.abs(it.box[3] * 300 - px[i][3]) < 1, `box ${i}`));
+    const one = checkAnswer(answer(ways["grid-yx-corners"].slice(0, 1)), s, 400, 300, { regions: [], lines: [] }, null, "grid-yx-corners");
+    assert.ok(Math.abs(one.items[0].box[0] * 400 - px[0][0]) < 1, "nothing found to judge by: the way asked");
+    const px2 = checkAnswer(answer(px), s, 400, 300, found, null, "grid-yx-corners");
+    assert.equal(px2.problems[0]?.what, "boxes written another way"); assert.equal(px2.way, "px-xy-size");
+  });
   test("boxes in the contract's way stand, even with one off its lettering", () => {
     assert.equal(boxWay(answer(px), s, found).way, "px-xy-size");
     const off = answer([px[0], px[1], [330, 230, 40, 30]]);

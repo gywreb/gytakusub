@@ -125,18 +125,21 @@ export function boxInWay(box, way, cw, ch) {
  * mark names. Regions stand in for lines only when no line was found: a region can be a whole
  * bubble or a block of free text, where a box written any way lands by chance. The contract's way
  * stands unless another counts clearly more (by at least two boxes and a quarter of them): a box or
- * two off their lettering is a reader's ordinary error, not another way of writing.
+ * two off their lettering is a reader's ordinary error, not another way of writing. A reader asked
+ * for another way (Gemini: its own, grid-yx-corners; readers/index.js) is judged the same way, with
+ * that way standing in for the contract's.
  * @param {Array} rawItems the answer's items (boxes as the reader wrote them)
  * @param {{cw:number, ch:number}} s the image the reader saw
  * @param {{regions: Array<{id:number, box:{x:number,y:number,w:number,h:number}}>, lines: Array<{x:number,y:number,w:number,h:number}>}} found
  *   what the analysis found, in pixels of that image
+ * @param {string} [asked] the way the reader was asked to write its boxes
  * @returns {{way: string, counts: Object<string, number>, boxes: number}}
  */
-export function boxWay(rawItems, s, found) {
+export function boxWay(rawItems, s, found, asked = CONTRACT_WAY) {
   const items = (Array.isArray(rawItems) ? rawItems : []).filter((it) => it && Array.isArray(it.box));
   const regions = found?.regions || [], lines = found?.lines?.length ? found.lines : regions.map((r) => r.box);
   const counts = {};
-  if (!items.length || !lines.length) return { way: CONTRACT_WAY, counts, boxes: items.length };
+  if (!items.length || !lines.length) return { way: asked, counts, boxes: items.length };
   const inside = (r, x, y, g = 0) => x >= r.x - g && y >= r.y - g && x <= r.x + r.w + g && y <= r.y + r.h + g;
   const over = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   for (const way of BOX_WAYS) {
@@ -152,9 +155,9 @@ export function boxWay(rawItems, s, found) {
     }
     counts[way] = n;
   }
-  let way = CONTRACT_WAY;
+  let way = asked;
   for (const w of BOX_WAYS) if (counts[w] > counts[way]) way = w;
-  if (way !== CONTRACT_WAY && counts[way] < counts[CONTRACT_WAY] + Math.max(2, Math.ceil(0.25 * items.length))) way = CONTRACT_WAY;
+  if (way !== asked && counts[way] < counts[asked] + Math.max(2, Math.ceil(0.25 * items.length))) way = asked;
   return { way, counts, boxes: items.length };
 }
 
@@ -162,7 +165,7 @@ export function boxWay(rawItems, s, found) {
  * Every answer, whoever sent it, checked and repaired here, then made page fractions (normalizeItems).
  * Each repair is listed in `problems` (the debug report shows them):
  *   - the answer's items are not a list: none
- *   - boxes written another way (boxWay): read that way
+ *   - boxes written another way than the reader was asked for (boxWay): read the way they were written
  *   - the same line twice (its words and translation, in the same place; with no box, under the same mark): once
  *   - a line labelled a sound effect whose mark and box both put it in a speech bubble: dialogue. The
  *     prompt asks for sound effects drawn as part of the artwork; lettering in a bubble someone says,
@@ -172,20 +175,19 @@ export function boxWay(rawItems, s, found) {
  * @param {{regions: Array<{id:number, kind:string, box:object}>, lines: Array}|null} found what the analysis found in the
  *   slice (pixels of cw × ch): its regions (bubbles and free text) and text lines
  * @param {Array|null} [dropped] see normalizeItems
- * @returns {{items: Array, problems: Array<{what: string, [k: string]: *}>, from: number[]}} from: the
- *   index in the answer of each item kept
+ * @param {string} [asked] the way the reader was asked to write its boxes (readSlice's `boxes`)
+ * @returns {{items: Array, problems: Array<{what: string, [k: string]: *}>, from: number[], way: string}} from:
+ *   the index in the answer of each item kept; way: how its boxes were read
  */
-export function checkAnswer(rawItems, s, width, height, found, dropped = null) {
+export function checkAnswer(rawItems, s, width, height, found, dropped = null, asked = CONTRACT_WAY) {
   const problems = [];
-  if (!Array.isArray(rawItems)) { problems.push({ what: "items not a list" }); return { items: [], problems, from: [] }; }
+  if (!Array.isArray(rawItems)) { problems.push({ what: "items not a list" }); return { items: [], problems, from: [], way: asked }; }
   const at = rawItems.map((it, i) => (it && typeof it === "object" ? i : -1)).filter((i) => i >= 0);
   let raw = at.map((i) => rawItems[i]);
   if (raw.length < rawItems.length) problems.push({ what: "items not objects", n: rawItems.length - raw.length });
-  const { way, counts } = boxWay(raw, s, found);
-  if (way !== CONTRACT_WAY) {
-    raw = raw.map((it) => ({ ...it, box: boxInWay(it.box, way, s.cw, s.ch) }));
-    problems.push({ what: "boxes written another way", way, counts });
-  }
+  const { way, counts } = boxWay(raw, s, found, asked);
+  if (way !== CONTRACT_WAY) raw = raw.map((it) => ({ ...it, box: boxInWay(it.box, way, s.cw, s.ch) }));
+  if (way !== asked) problems.push({ what: "boxes written another way", way, counts });
   raw = raw.map((it) => {
     if (it.kind !== "sfx" || !it.text) return it;
     const tag = Number(it.tag), r = Number.isInteger(tag) ? (found?.regions || []).find((q) => q.id === tag) : null, b = boxInWay(it.box, CONTRACT_WAY, s.cw, s.ch);
@@ -202,7 +204,7 @@ export function checkAnswer(rawItems, s, width, height, found, dropped = null) {
     if (twin) { problems.push({ what: "the same line twice", source: String(it.source).slice(0, 60) }); continue; }
     kept.push(it); from.push(at[k]);
   }
-  return { items: kept, problems, from };
+  return { items: kept, problems, from, way };
 }
 
 function iou(a, b) {

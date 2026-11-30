@@ -170,7 +170,7 @@ async function finishSlices(job, results, opts) {
   for (const [idx, s] of job.slices.entries()) {
     const an = s.analysis;
     // the answer checked and repaired (contract.js), tag + box as page fractions
-    const checked = checkAnswer(results[idx]?.items ?? [], s, width, height, { regions: an.regions, lines: an.lines || [] }, dropped);
+    const checked = checkAnswer(results[idx]?.items ?? [], s, width, height, { regions: an.regions, lines: an.lines || [] }, dropped, results[idx]?.boxes);
     const norm = checked.items;
     if (results[idx]?.cut != null) answer.push({ slice: idx, what: "answer cut off", kept: results[idx].cut });
     for (const p of checked.problems) answer.push({ slice: idx, ...p });

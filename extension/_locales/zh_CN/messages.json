@@ -820,5 +820,20 @@
  },
  "api_err_overloaded": {
   "message": "Claude 目前负载过高。请一分钟后再试。"
+ },
+ "gemini_err_key": {
+  "message": "Google 拒绝了这个 Gemini API 密钥。请检查它,或在 Google AI Studio 中新建一个。"
+ },
+ "gemini_err_daily": {
+  "message": "这个模型的每日免费额度已用完,将在太平洋时间午夜重置。"
+ },
+ "gemini_err_rate": {
+  "message": "这一分钟内对这个模型的请求太多。请一分钟后再试。"
+ },
+ "gemini_err_busy": {
+  "message": "Gemini 现在负载过高。请一分钟后再试。"
+ },
+ "gemini_err_region": {
+  "message": "你所在的地区不提供 Google 的 Gemini API 或其免费层级。"
  }
 }
