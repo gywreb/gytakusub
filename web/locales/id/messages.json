@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Tutup pemeriksaan"
  },
+ "web_check_model": {
+  "message": "Model yang diperiksa"
+ },
+ "web_check_key_gemini": {
+  "message": "Kunci API Gemini"
+ },
+ "web_check_get_key": {
+  "message": "Dapatkan kunci gratis di Google AI Studio"
+ },
+ "web_check_gemini_note": {
+  "message": "Tingkat gratis Google memakai apa yang dikirim kepadanya untuk meningkatkan produk Google: halaman-halaman ini buatan aplikasi, bukan manga. Di tingkat gratis pemeriksaan tidak berbiaya, tetapi Google membatasi permintaan gratis per hari (AI Studio menampilkan batasmu). Jika jatah hari itu habis, pemeriksaan berhenti dan dilanjutkan dari tempat berhentinya setelah tengah malam waktu Pasifik. Biaya yang ditampilkan memakai harga tingkat berbayar."
+ },
+ "web_check_no_key": {
+  "message": "Masukkan kunci API Gemini di atas, lalu mulai."
+ },
  "web_check_intro": {
   "message": "{model} membaca {pages} halaman buatan aplikasi (bukan manga), lalu hasil bacaannya dinilai terhadap jawaban yang sudah diketahui: baris yang ditemukan, tanda, kotak, dan jenisnya, serta kata-katanya. Pemeriksaan memakai kuncimu dan biayanya sama dengan membaca halaman-halaman itu. Berhenti kapan saja dan lanjutkan nanti."
  },

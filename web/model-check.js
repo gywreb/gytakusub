@@ -1,12 +1,14 @@
 // Gytakusub Web – "Check this model" (5.0, ADR 0033): the screen. The run itself is check/run.js
 // (shared with the extension), the scores check/score.js; the engine prepares each page as it
 // does a real one (translator.js prepareForCheck) and the reader reads it (readers/index.js).
+// Any reader's models can be checked (4.3: Claude's and Gemini's, ADR 0034); a reader other than
+// Claude takes its own key here, kept with the settings (Settings shows it from step 7 on).
 import { DEFAULT_SET, SETS } from "./check/sets.js";
 import { loadSet, estimate, newRun, runCheck, results, resultsFile, runKey, CHECK_ENGINE } from "./check/run.js";
 import { loadRun, saveRun, deleteRun } from "./check/store.js";
 import { prepareForCheck, callAndRecord } from "./translator.js";
 import { recordClaudePage } from "./claude-usage.js";
-import { readerFor } from "./readers/index.js";
+import { readers, readerFor, readerOfModel, readSlice } from "./readers/index.js";
 import { fmtUsd } from "./usage.js";
 import { t, langTag } from "./i18n.js";
 import { VERSION } from "./version.js";
@@ -16,11 +18,22 @@ const dlg = $("check");
 const ROWS = [
   ["valid"], ["returned"], ["wrongMark"], ["miss"], ["noMark"], ["boxOff"], ["wrongKind"], ["asSfx"], ["merge"], ["split"], ["invent"], ["cer"], ["cut"], ["otherWay"],
 ];
-let set = null, run = null, running = null, settings = null, key = null;
+// base: the settings the check was opened with (Settings' form); settings: what this check runs with
+let set = null, run = null, running = null, base = null, settings = null, key = null, keep = () => {};
 
 const pct = (v) => (v == null ? "–" : new Intl.NumberFormat(langTag(), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v));
 const mb = (bytes) => new Intl.NumberFormat(langTag(), { maximumFractionDigits: bytes < 1e7 ? 1 : 0 }).format(bytes / 1e6) + " MB";
 const modelName = (s) => readerFor(s).models.find((m) => m.id === s.model)?.label.split(" — ")[0] || s.model;
+
+/** The check's settings for the model picked: its reader, and that reader's key. */
+function pick() {
+  const model = $("ckModel").value, reader = readerOfModel(model) || readerFor({});
+  settings = { ...base, provider: reader.id, model, apiKey: reader.id === "claude" ? base.apiKey : base[`${reader.id}Key`] || "" };
+  $("ckKeyField").hidden = reader.id === "claude";
+  $("ckNote").hidden = reader.id !== "gemini";
+  if (reader.id !== "claude") $("ckKey").value = settings.apiKey;
+  key = runKey(DEFAULT_SET, settings);
+}
 
 function status(text, kind = "") { $("ckStatus").className = "hint" + (kind ? " " + kind : ""); $("ckStatus").textContent = text; }
 
@@ -75,23 +88,26 @@ function showStopped() {
 }
 
 async function start() {
-  if (!settings.apiKey) return status(t("web_no_key"), "err");
+  if (!settings.apiKey) return status(t(settings.provider === "claude" ? "web_no_key" : "web_check_no_key"), "err");
   const ctl = new AbortController();
   running = ctl;
+  $("ckModel").disabled = true;
   showFacts();
   status(t("web_check_progress", { done: run.pages.length, total: set.pages.length }));
-  const read = (s, slice) => callAndRecord(s, slice, { terms: [], recent: [] });
+  // Claude's calls are counted in the costs like any page; other providers' costs aren't shown there yet
+  const claude = settings.provider === "claude", none = { terms: [], recent: [] };
+  const read = (s, slice) => (claude ? callAndRecord(s, slice, none) : readSlice(s, slice, none));
   try {
     run = await runCheck(run, {
       set, settings, read, signal: ctl.signal,
       prepare: (blob) => prepareForCheck(blob, CHECK_ENGINE),
       save: (r) => saveRun(key, r),
-      onPage: (p) => recordClaudePage(p.slices.filter((s) => s.usage).map((s) => ({ model: s.model, usage: s.usage }))),
+      onPage: (p) => { if (claude) recordClaudePage(p.slices.filter((s) => s.usage).map((s) => ({ model: s.model, usage: s.usage }))); },
       onProgress: (r) => { run = r; showFacts(); if (running) status(ctl.signal.aborted ? t("web_check_stopping") : t("web_check_progress", { done: r.pages.length, total: set.pages.length })); },
     });
   } catch (e) {
     run.stopped = { why: "engine", error: e.message, at: new Date().toISOString() };
-  } finally { running = null; }
+  } finally { running = null; $("ckModel").disabled = false; }
   showFacts(); showStopped();
 }
 
@@ -113,13 +129,8 @@ $("ckExport").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
 
-/** Opens the check for the model and key `s` (the Settings form's). A run of another model keeps going. */
-export async function openCheck(s) {
-  if (running && runKey(DEFAULT_SET, s) !== key) { dlg.showModal(); return; } // one run at a time: show the one going
-  settings = s;
-  dlg.showModal();
-  if (running) { showFacts(); return; }
-  key = runKey(DEFAULT_SET, s);
+/** The run of the model picked: kept from before, or new. */
+async function load() {
   $("ckScores").hidden = true; $("ckRun").hidden = true; $("ckRestart").hidden = true; $("ckExport").hidden = true;
   status(t("web_check_loading"));
   try { set = set?.name === DEFAULT_SET ? set : await loadSet(DEFAULT_SET); }
@@ -127,4 +138,31 @@ export async function openCheck(s) {
   run = (await loadRun(key).catch(() => null)) || newRun(set, settings, VERSION);
   if (run.commit !== SETS[DEFAULT_SET].commit) run = newRun(set, settings, VERSION); // pages changed under it: start again
   showFacts(); showStopped();
+}
+
+$("ckModel").replaceChildren(...Object.values(readers).map((r) => {
+  const g = document.createElement("optgroup"); g.label = r.name;
+  g.append(...r.models.map((m) => new Option(m.label.split(" — ")[0], m.id)));
+  return g;
+}));
+$("ckModel").onchange = () => { pick(); load(); };
+$("ckKey").onchange = () => {
+  const id = settings.provider, value = $("ckKey").value.trim();
+  base = { ...base, [`${id}Key`]: value }; settings.apiKey = value;
+  keep({ [`${id}Key`]: value }); // kept with the settings, for next time
+};
+$("ckShow").onclick = () => { const i = $("ckKey"); i.type = i.type === "password" ? "text" : "password"; $("ckShow").textContent = t(i.type === "password" ? "opt_show" : "opt_hide"); };
+
+/**
+ * Opens the check, on the model picked in Settings (`s`, the form's settings). A run already going
+ * is shown as it is: one run at a time. `save` keeps a key typed here with the settings.
+ */
+export async function openCheck(s, { save } = {}) {
+  keep = save || (() => {});
+  dlg.showModal();
+  if (running) { showFacts(); return; }
+  base = s;
+  $("ckModel").value = readerOfModel(s.model) ? s.model : readerFor({}).models[0].id;
+  pick();
+  await load();
 }

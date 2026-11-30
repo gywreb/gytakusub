@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Prüfung schließen"
  },
+ "web_check_model": {
+  "message": "Zu prüfendes Modell"
+ },
+ "web_check_key_gemini": {
+  "message": "Gemini-API-Schlüssel"
+ },
+ "web_check_get_key": {
+  "message": "Kostenlosen Schlüssel in Google AI Studio holen"
+ },
+ "web_check_gemini_note": {
+  "message": "Googles kostenlose Stufe nutzt, was ihr geschickt wird, um Googles Produkte zu verbessern: Diese Seiten sind erzeugt, kein Manga. In der kostenlosen Stufe kostet die Prüfung nichts, aber Google begrenzt die kostenlosen Anfragen pro Tag (AI Studio zeigt deine). Sind sie für den Tag aufgebraucht, hält die Prüfung an und macht nach Mitternacht pazifischer Zeit dort weiter. Die angezeigten Kosten gelten für die bezahlte Stufe."
+ },
+ "web_check_no_key": {
+  "message": "Gib oben den Gemini-API-Schlüssel ein und starte dann."
+ },
  "web_check_intro": {
   "message": "{model} liest {pages} Seiten, die die App erzeugt hat (kein Manga), und was es liest, wird mit den bekannten Antworten verglichen: die gefundenen Zeilen, ihre Markierungen, Rahmen und Arten und ihre Wörter. Es läuft über deinen Schlüssel und kostet, was das Lesen dieser Seiten kostet. Du kannst jederzeit anhalten und später weitermachen."
  },

@@ -515,7 +515,8 @@ function readSettings() {
 }
 $("btnSettings").onclick = () => { fillSettings(); dlg.showModal(); };
 $("sShow").onclick = () => { const i = $("sApiKey"); i.type = i.type === "password" ? "text" : "password"; $("sShow").textContent = t(i.type === "password" ? "opt_show" : "opt_hide"); };
-$("sCheck").onclick = () => openCheck(readSettings());
+// a key typed in the check (another provider's) is kept with the settings as they were last saved
+$("sCheck").onclick = () => openCheck(readSettings(), { save: (patch) => { settings = { ...settings, ...patch }; saveSettings(settings); } });
 $("sTest").onclick = async () => {
   const s = readSettings(); $("sMsg").className = "hint"; $("sMsg").textContent = t("opt_testing");
   try { await testKey(s); $("sMsg").className = "hint ok"; $("sMsg").textContent = t("opt_key_works", { model: s.model }); }

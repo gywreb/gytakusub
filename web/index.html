@@ -324,6 +324,12 @@
       <button type="submit" value="cancel" class="icon-btn" aria-label="Close" formnovalidate data-i18n-attr="aria-label=web_check_close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="sheet-body">
+      <label class="field"><span data-i18n="web_check_model">Model to check</span> <select id="ckModel" name="check-model"></select></label>
+      <label class="field" id="ckKeyField" hidden><span data-i18n="web_check_key_gemini">Gemini API key</span>
+        <div class="row"><input id="ckKey" name="gemini-key" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" autocapitalize="off" /><button type="button" id="ckShow" class="btn" data-i18n="opt_show">Show</button></div>
+        <span class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="web_check_get_key">Get a free key in Google AI Studio</a></span>
+      </label>
+      <p id="ckNote" class="hint" hidden data-i18n="web_check_gemini_note">Google's free tier uses what it is sent to improve its products: these pages are generated, with no manga. On the free tier the check costs nothing, but Google limits free requests a day (AI Studio shows yours). When the day's are used, the check stops and goes on where it stopped after midnight Pacific time. The cost shown is at the paid tier's prices.</p>
       <p id="ckIntro" class="hint"></p>
       <dl class="check-facts">
         <div class="stat"><dt class="stat-label" data-i18n="web_check_pages">Pages</dt><dd class="stat-value" id="ckPages">–</dd></div>

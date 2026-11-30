@@ -1,11 +1,16 @@
 // Gytakusub – what every reader is asked, and how its answer is read (extension background + web
 // app). The model call itself is the reader's (readers/index.js). ES module.
-import { LEFT_AS_DRAWN, normalizeItems, sliceGeometry, wordsOf, parseAnswer } from "./engine/contract.js";
+import { LEFT_AS_DRAWN, normalizeItems, sliceGeometry, wordsOf, parseAnswer, CONTRACT_WAY } from "./engine/contract.js";
 
 // The model-answer contract lives in the engine (engine/contract.js); kept here for callers.
 export { LEFT_AS_DRAWN, normalizeItems, sliceGeometry, wordsOf, parseAnswer };
 
-export function buildPrompt(settings, ctx, slice) {
+/**
+ * What a reader is asked about one slice. `boxes`: the way it is asked to write its boxes. The
+ * contract's ([x, y, w, h] in pixels of the image), or Gemini's own ("grid-yx-corners": [y_min,
+ * x_min, y_max, x_max] on a 0–1000 grid, the way its documentation says it gives boxes).
+ */
+export function buildPrompt(settings, ctx, slice, boxes = CONTRACT_WAY) {
   const glossary = settings.glossary.trim();
   const terms = ctx.terms.length
     ? ctx.terms.map((t) => `${t.source} = ${t.translation}`).join("\n")
@@ -17,16 +22,23 @@ export function buildPrompt(settings, ctx, slice) {
   const tagLine = hasTags
     ? `Text regions (speech bubbles, captions, and some loose lettering) are stamped with a small red circle containing a number (${slice.tagFrom}–${slice.tagTo}), placed at the region's top-left corner. Ignore the stamps when reading the text. A stamp may occasionally sit on artwork that is not text: return nothing for it — never invent text for a stamp.`
     : `No regions are stamped on this image.`;
+  const grid = boxes === "grid-yx-corners";
+  const frame = grid
+    ? `Give every box on a 0–1000 grid of this image: 0 is the top or left edge, 1000 the bottom or right edge, whatever the image's size. The origin (0,0) is the top-left corner; x grows to the right, y grows downward.`
+    : `The image is exactly ${slice.cw} pixels wide and ${slice.ch} pixels tall. The origin (0,0) is the top-left corner; x grows to the right (max ${slice.cw}), y grows downward (max ${slice.ch}).`;
+  const boxLine = grid
+    ? `- "box": [y_min, x_min, y_max, x_max] on that 0–1000 grid: the top, left, bottom and right edges of the text. The box must tightly enclose the TEXT itself, not the whole bubble. Required for every item, most important for items with tag null.`
+    : `- "box": [x, y, w, h] in PIXELS of this image: x,y = top-left corner of the text, w = width, h = height. Measure x against the ${slice.cw}px width and y against the ${slice.ch}px height independently. The box must tightly enclose the TEXT itself, not the whole bubble. Required for every item, most important for items with tag null.`;
   return `You are translating one page (or one slice of a long strip) of a manga, manhwa or comic into ${settings.targetLang}.
 
-The image is exactly ${slice.cw} pixels wide and ${slice.ch} pixels tall. The origin (0,0) is the top-left corner; x grows to the right (max ${slice.cw}), y grows downward (max ${slice.ch}).
+${frame}
 ${tagLine}
 
 Find EVERY piece of dialogue and written text in the image: speech bubbles, thought bubbles, narration boxes, and signs. Sound effects / onomatopoeia drawn as part of the artwork, series logos, publisher or magazine marks, scanlation credits and watermarks, and page numbers stay as they are drawn: if you return one, give it the kind "sfx" (a sound effect) or "logo" (the others), so it is left alone.
 
 For each item return:
 - "tag": the number of the stamped region the text is inside, or null if the text is not inside a stamped region. One tag per item; if one stamped bubble contains two separate pieces of text, return two items with the same tag.
-- "box": [x, y, w, h] in PIXELS of this image: x,y = top-left corner of the text, w = width, h = height. Measure x against the ${slice.cw}px width and y against the ${slice.ch}px height independently. The box must tightly enclose the TEXT itself, not the whole bubble. Required for every item, most important for items with tag null.
+${boxLine}
 - "kind": one of "bubble", "narration", "sign", "sfx", "logo". A chapter title, a cover blurb or a caption is "narration" or "sign", not "logo".
 - "size": the lettering size relative to normal dialogue on this page: "small" (whispers, asides, tiny notes), "normal", or "large" (shouting, big bold lettering).
 - "source": the original text, transcribed exactly (vertical Japanese: read top-to-bottom, right-to-left).
@@ -43,7 +55,7 @@ Terms already used on earlier pages (stay consistent with these):
 ${terms}
 ${recent}${settings.customPrompt.trim() ? `\nExtra instructions from the user:\n${settings.customPrompt.trim()}\n` : ""}
 Respond with ONLY a JSON object, no prose, in this exact shape:
-{"items":[{"tag":1,"box":[x,y,w,h],"kind":"bubble","size":"normal","source":"...","text":"..."}],"terms":[{"source":"...","translation":"..."}]}`;
+{"items":[{"tag":1,"box":${grid ? "[y_min,x_min,y_max,x_max]" : "[x,y,w,h]"},"kind":"bubble","size":"normal","source":"...","text":"..."}],"terms":[{"source":"...","translation":"..."}]}`;
 }
 
 // Extract the first JSON object from a model reply (tolerates code fences / prose).

@@ -99,7 +99,8 @@ const round = (b) => ({ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.
  *   model gets it, with `found` (the regions and lines the analysis found). read: readers/index.js
  *   readSlice (recording its cost where the app logs costs). onPage: a page done (to log it as a
  *   page read, as the app logs pages). pause: the first wait after a busy
- *   answer, in ms (doubled each time; 4 tries).
+ *   answer, in ms (doubled each time, or longer where the provider says; 4 tries). A daily limit is
+ *   not busy (readers/gemini.js): it stops the run, to go on after the reset.
  */
 export async function runCheck(run, { set, settings, prepare, read, save, onPage = () => {}, onProgress = () => {}, signal, fetchFn = fetch, pause = 15000 }) {
   const asked = { ...settings, ...CHECK_SETTINGS };
@@ -127,12 +128,13 @@ export async function runCheck(run, { set, settings, prepare, read, save, onPage
         for (let tries = 0; ; tries++) {
           try {
             const r = await read(asked, s);
-            rec.answer = { items: r.items, terms: r.terms, ...(r.cut != null ? { cut: r.cut } : {}) };
+            rec.answer = { items: r.items, terms: r.terms, ...(r.cut != null ? { cut: r.cut } : {}), ...(r.boxes ? { boxes: r.boxes } : {}) };
             rec.usage = r.usage; rec.model = r.model;
             break;
           } catch (e) {
             const transient = isBusy(e) || (e instanceof TypeError && !e.status); // busy, or the network
-            if (transient && tries < 3 && !signal?.aborted) await wait(pause * 2 ** tries, signal);
+            // the provider's own "try again in" where it says (Gemini's per-minute limit), up to two minutes
+            if (transient && tries < 3 && !signal?.aborted) await wait(Math.max(pause * 2 ** tries, Math.min(e.retryAfter || 0, 120000)), signal);
             if (transient && signal?.aborted) { aborted = true; break; } // stopped while waiting: this page is read again next time
             if (transient && tries < 3) continue;
             if (e.status || transient) { stop = { why: e.status ? "provider" : "network", status: e.status ?? null, error: e.message, at: new Date().toISOString() }; break; }

@@ -818,6 +818,21 @@
  "api_err_overloaded": {
   "message": "Claude đang quá tải. Thử lại sau một phút."
  },
+ "gemini_err_key": {
+  "message": "Google đã từ chối khóa API Gemini. Hãy kiểm tra lại, hoặc tạo khóa mới trong Google AI Studio."
+ },
+ "gemini_err_daily": {
+  "message": "Đã dùng hết giới hạn miễn phí trong ngày của mô hình này. Giới hạn được đặt lại lúc nửa đêm theo giờ Thái Bình Dương."
+ },
+ "gemini_err_rate": {
+  "message": "Quá nhiều yêu cầu trong phút này cho mô hình này. Hãy thử lại sau một phút."
+ },
+ "gemini_err_busy": {
+  "message": "Gemini đang quá tải. Hãy thử lại sau một phút."
+ },
+ "gemini_err_region": {
+  "message": "API Gemini của Google, hoặc gói miễn phí của nó, không được cung cấp ở nơi bạn đang ở."
+ },
  "opt_customPrompt_placeholder": {
   "message": "ví dụ: Giữ giọng văn thân mật. Dịch từ tượng thanh (SFX) thành từ tượng thanh tiếng Việt."
  }

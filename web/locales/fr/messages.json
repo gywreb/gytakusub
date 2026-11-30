@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Fermer le test"
  },
+ "web_check_model": {
+  "message": "Modèle à tester"
+ },
+ "web_check_key_gemini": {
+  "message": "Clé d'API Gemini"
+ },
+ "web_check_get_key": {
+  "message": "Obtenir une clé gratuite dans Google AI Studio"
+ },
+ "web_check_gemini_note": {
+  "message": "L'offre gratuite de Google utilise ce qu'elle reçoit pour améliorer ses produits : ces pages sont générées, sans manga. Avec l'offre gratuite, le test ne coûte rien, mais Google limite les requêtes gratuites par jour (AI Studio affiche les tiennes). Une fois celles du jour épuisées, le test s'arrête et reprend là où il s'était arrêté après minuit, heure du Pacifique. Le coût affiché est celui de l'offre payante."
+ },
+ "web_check_no_key": {
+  "message": "Ajoute la clé d'API Gemini ci-dessus, puis démarre."
+ },
  "web_check_intro": {
   "message": "{model} lit {pages} pages générées par l'appli (aucun manga), et ce qu'il lit est noté d'après leurs réponses connues : les lignes trouvées, leurs repères, cadres et types, et leurs mots. Le test utilise ta clé et coûte ce que coûte la lecture de ces pages. Tu peux t'arrêter quand tu veux et reprendre plus tard."
  },

@@ -554,6 +554,21 @@
  "web_check_close": {
   "message": "Đóng phần kiểm tra"
  },
+ "web_check_model": {
+  "message": "Mô hình cần kiểm tra"
+ },
+ "web_check_key_gemini": {
+  "message": "Khóa API Gemini"
+ },
+ "web_check_get_key": {
+  "message": "Lấy khóa miễn phí trong Google AI Studio"
+ },
+ "web_check_gemini_note": {
+  "message": "Gói miễn phí của Google dùng những gì được gửi tới để cải thiện sản phẩm của Google: các trang này do ứng dụng tạo ra, không phải manga. Ở gói miễn phí, phần kiểm tra không tốn tiền, nhưng Google giới hạn số yêu cầu miễn phí mỗi ngày (AI Studio cho biết giới hạn của bạn). Khi dùng hết lượt trong ngày, phần kiểm tra dừng lại và làm tiếp từ chỗ đã dừng sau nửa đêm theo giờ Thái Bình Dương. Chi phí hiển thị tính theo giá của gói trả phí."
+ },
+ "web_check_no_key": {
+  "message": "Nhập khóa API Gemini ở trên rồi bắt đầu."
+ },
  "web_check_intro": {
   "message": "{model} đọc {pages} trang do ứng dụng tạo ra (không phải manga), rồi những gì nó đọc được chấm điểm theo đáp án đã biết: các dòng nó tìm thấy, số đánh dấu, khung và loại của chúng, và chữ. Phần kiểm tra dùng khóa của bạn và tốn đúng bằng chi phí đọc các trang đó. Dừng lúc nào cũng được và làm tiếp sau."
  },

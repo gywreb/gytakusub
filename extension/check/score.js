@@ -14,6 +14,7 @@
 // two items holding one line, a split. An item whose words name no line but whose box lies on one no
 // other item names carries it too (a reading wrong in every letter).
 import { checkAnswer, CONTRACT_WAY } from "../engine/contract.js";
+// (an answer's boxes are read the way its reader was asked to write them: `answer.boxes`, readSlice's)
 
 /** A line's letters for matching: NFKC, case folded, without spaces or punctuation. */
 export const lettersOf = (s) => [...String(s ?? "").normalize("NFKC").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "")];
@@ -61,10 +62,10 @@ export function scorePage(truth, slices) {
     for (const r of rec.found?.regions || []) regions.push({ id: r.id, kind: r.kind, box: [s.x + r.box.x * sx, s.y + r.box.y * sy, r.box.w * sx, r.box.h * sy] });
     if (!rec.answer) { answers.push({ slice: si, valid: false, error: rec.error || "no answer" }); continue; }
     const dropped = [];
-    const c = checkAnswer(rec.answer.items, s, W, H, rec.found || null, dropped);
-    const way = c.problems.find((p) => p.what === "boxes written another way")?.way || CONTRACT_WAY;
+    const asked = rec.answer.boxes || CONTRACT_WAY;
+    const c = checkAnswer(rec.answer.items, s, W, H, rec.found || null, dropped, asked);
     answers.push({
-      slice: si, valid: true, cut: rec.answer.cut != null, way, given: Array.isArray(rec.answer.items) ? rec.answer.items.length : 0,
+      slice: si, valid: true, cut: rec.answer.cut != null, way: c.way, ...(asked !== CONTRACT_WAY ? { asked } : {}), given: Array.isArray(rec.answer.items) ? rec.answer.items.length : 0,
       twice: c.problems.filter((p) => p.what === "the same line twice").length,
     });
     const px = (b) => (b ? [b[0] * W, b[1] * H, b[2] * W, b[3] * H] : null);
@@ -157,7 +158,7 @@ export function scorePage(truth, slices) {
   const counts = {
     pages: 1, lines: lines.length, answers: answers.length,
     valid: answers.filter((a) => a.valid).length, cut: answers.filter((a) => a.cut).length,
-    otherWay: answers.filter((a) => a.valid && a.way !== CONTRACT_WAY).length, twice: answers.reduce((s, a) => s + (a.twice || 0), 0),
+    otherWay: answers.filter((a) => a.valid && a.way !== (a.asked || CONTRACT_WAY)).length, twice: answers.reduce((s, a) => s + (a.twice || 0), 0),
     items: items.filter((it) => it.kept).length,
     returned: n((o) => o.returned), miss: n((o) => o.miss), asSfx: n((o) => o.asSfx), split: n((o) => o.split), merge: n((o) => o.merge),
     wrongMark: n((o) => o.wrongMark), noMark: n((o) => o.noMark), boxOff: n((o) => o.boxOff), noBox: n((o) => o.noBox), wrongKind: n((o) => o.wrongKind),

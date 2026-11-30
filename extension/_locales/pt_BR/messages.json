@@ -820,5 +820,20 @@
  },
  "api_err_overloaded": {
   "message": "O Claude está sobrecarregado agora. Tente de novo em um minuto."
+ },
+ "gemini_err_key": {
+  "message": "O Google recusou a chave da API do Gemini. Verifique-a ou crie uma nova no Google AI Studio."
+ },
+ "gemini_err_daily": {
+  "message": "O limite diário gratuito deste modelo acabou. Ele é renovado à meia-noite no horário do Pacífico."
+ },
+ "gemini_err_rate": {
+  "message": "Pedidos demais neste minuto para este modelo. Tente de novo em um minuto."
+ },
+ "gemini_err_busy": {
+  "message": "O Gemini está sobrecarregado agora. Tente de novo em um minuto."
+ },
+ "gemini_err_region": {
+  "message": "A API do Gemini do Google, ou o nível gratuito dela, não é oferecida onde você está."
  }
 }

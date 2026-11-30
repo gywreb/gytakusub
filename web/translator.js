@@ -61,6 +61,7 @@ async function onFreshEngine(run) {
 export const DEFAULT_SETTINGS = {
   apiKey: "",
   model: "claude-haiku-5-5",
+  geminiKey: "", // for checking Gemini's models (Settings → Check this model); offered for translating from step 7 of 5.0
   targetLang: "English",
   glossary: "",
   customPrompt: "",

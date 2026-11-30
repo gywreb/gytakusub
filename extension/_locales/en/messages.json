@@ -818,6 +818,21 @@
  "api_err_overloaded": {
   "message": "Claude is overloaded right now. Try again in a minute."
  },
+ "gemini_err_key": {
+  "message": "Google refused the Gemini API key. Check it, or create a new one in Google AI Studio."
+ },
+ "gemini_err_daily": {
+  "message": "This model's free daily limit is used up. It resets at midnight Pacific time."
+ },
+ "gemini_err_rate": {
+  "message": "Too many requests this minute for this model. Try again in a minute."
+ },
+ "gemini_err_busy": {
+  "message": "Gemini is overloaded right now. Try again in a minute."
+ },
+ "gemini_err_region": {
+  "message": "Google's Gemini API, or its free tier, isn't offered where you are."
+ },
  "opt_customPrompt_placeholder": {
   "message": "e.g. Keep the tone casual. Translate SFX as English onomatopoeia."
  }
