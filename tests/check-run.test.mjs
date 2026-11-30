@@ -106,5 +106,8 @@ await test("the estimate: pages, download and cost before a run, and what is lef
   const e = estimate(set, "claude-haiku-5-5");
   assert.equal(e.pages, 3); assert.equal(e.bytes, 3000); assert.ok(e.cost > 0 && e.cost < 0.01);
   assert.equal(estimate(set, "claude-haiku-5-5", 2).pages, 1); assert.equal(estimate(set, "some-local-model").cost, null);
+  // priced page by page: 150 pages of Haiku 5.5 stay at the price of requests under 100,000 tokens
+  const big = { ...set, pages: Array.from({ length: 150 }, (_, i) => pageOf(i % 3)) };
+  assert.ok(Math.abs(estimate(big, "claude-haiku-5-5").cost - 150 * ((1400 + 1333) * 0.10 + 140 * 0.50) / 1e6) < 1e-9);
 });
 console.log(`check-run: ${n} tests passed (${served} files served)`);

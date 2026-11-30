@@ -38,8 +38,14 @@ export async function loadSet(name, fetchFn = fetch) {
  */
 export function estimate(set, model, done = 0) {
   const left = set.pages.slice(done), lines = left.reduce((n, p) => n + p.lines.length, 0);
-  const input = left.reduce((n, p) => n + 1400 + Math.min(1600, Math.round((p.W * p.H) / 750)), 0), output = left.reduce((n, p) => n + 80 + 60 * p.lines.length, 0);
-  return { pages: left.length, lines, bytes: Math.round((SETS[set.name]?.bytes || 0) * (left.length / set.pages.length)), input, output, cost: costOf(model, { input_tokens: input, output_tokens: output }) };
+  // each page is its own request (a price can depend on a request's size: Haiku 5.5's)
+  const each = left.map((p) => ({ input_tokens: 1400 + Math.min(1600, Math.round((p.W * p.H) / 750)), output_tokens: 80 + 60 * p.lines.length }));
+  const costs = each.map((u) => costOf(model, u));
+  return {
+    pages: left.length, lines, bytes: Math.round((SETS[set.name]?.bytes || 0) * (left.length / set.pages.length)),
+    input: each.reduce((n, u) => n + u.input_tokens, 0), output: each.reduce((n, u) => n + u.output_tokens, 0),
+    cost: costs.some((c) => c == null) ? null : costs.reduce((a, b) => a + b, 0),
+  };
 }
 
 /** A new run of the check for `settings` (its provider and model) on `set`. */
