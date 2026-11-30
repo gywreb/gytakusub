@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Tạo khóa"
+ },
+ "web_check_open": {
+  "message": "Kiểm tra mô hình này"
+ },
+ "web_check_close": {
+  "message": "Đóng phần kiểm tra"
+ },
+ "web_check_intro": {
+  "message": "{model} đọc {pages} trang do ứng dụng tạo ra (không phải manga), rồi những gì nó đọc được chấm điểm theo đáp án đã biết: các dòng nó tìm thấy, số đánh dấu, khung và loại của chúng, và chữ. Phần kiểm tra dùng khóa của bạn và tốn đúng bằng chi phí đọc các trang đó. Dừng lúc nào cũng được và làm tiếp sau."
+ },
+ "web_check_pages": {
+  "message": "Trang"
+ },
+ "web_check_download": {
+  "message": "Tải về"
+ },
+ "web_check_cost": {
+  "message": "Chi phí"
+ },
+ "web_check_time": {
+  "message": "Thời gian"
+ },
+ "web_check_cost_estimate": {
+  "message": "Khoảng {cost} (ước tính)"
+ },
+ "web_check_cost_so_far": {
+  "message": "Đã tốn {spent}, còn khoảng {rest}"
+ },
+ "web_check_cost_unknown": {
+  "message": "Không rõ với mô hình này"
+ },
+ "web_check_time_later": {
+  "message": "Hiện sau vài trang đầu"
+ },
+ "web_check_time_left": {
+  "message": "Còn khoảng {min} phút"
+ },
+ "web_check_time_took": {
+  "message": "Mất khoảng {min} phút"
+ },
+ "web_check_start": {
+  "message": "Bắt đầu"
+ },
+ "web_check_go_on": {
+  "message": "Làm tiếp"
+ },
+ "web_check_stop": {
+  "message": "Dừng"
+ },
+ "web_check_start_over": {
+  "message": "Làm lại từ đầu"
+ },
+ "web_check_export": {
+  "message": "Xuất kết quả"
+ },
+ "web_check_loading": {
+  "message": "Đang tải các trang kiểm tra…"
+ },
+ "web_check_load_failed": {
+  "message": "Không tải được các trang kiểm tra: {error}"
+ },
+ "web_check_progress": {
+  "message": "Đã đọc {done}/{total} trang…"
+ },
+ "web_check_stopping": {
+  "message": "Sẽ dừng sau trang này…"
+ },
+ "web_check_stopped_you": {
+  "message": "Đã dừng. Làm tiếp lúc nào cũng được: sẽ tiếp từ trang {next}."
+ },
+ "web_check_stopped_provider": {
+  "message": "Đã dừng ({error}). Làm tiếp sau: sẽ tiếp từ trang {next}."
+ },
+ "web_check_stopped_network": {
+  "message": "Đã dừng: không có kết nối ({error}). Làm tiếp khi có mạng lại: sẽ tiếp từ trang {next}."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Đã dừng: không tải được một trang kiểm tra ({error}). Làm tiếp để thử lại: sẽ tiếp từ trang {next}."
+ },
+ "web_check_stopped_engine": {
+  "message": "Đã dừng: bộ xử lý lỗi ở một trang ({error}). Làm tiếp để thử lại: sẽ tiếp từ trang {next}."
+ },
+ "web_check_done": {
+  "message": "Xong: {pages} trang, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Làm lại từ đầu? {done} trang đã đọc sẽ bị xóa."
+ },
+ "web_check_h_score": {
+  "message": "Chỉ số"
+ },
+ "web_check_h_value": {
+  "message": "Mô hình này"
+ },
+ "web_check_h_gate": {
+  "message": "Ngưỡng"
+ },
+ "web_check_gate_least": {
+  "message": "ít nhất {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "nhiều nhất {limit}"
+ },
+ "web_check_pass": {
+  "message": "đạt"
+ },
+ "web_check_fail": {
+  "message": "chưa đạt"
+ },
+ "web_check_s_valid": {
+  "message": "Câu trả lời đọc được"
+ },
+ "web_check_s_returned": {
+  "message": "Dòng trả về"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Sai số đánh dấu"
+ },
+ "web_check_s_miss": {
+  "message": "Dòng bị sót"
+ },
+ "web_check_s_noMark": {
+  "message": "Không có số"
+ },
+ "web_check_s_boxOff": {
+  "message": "Khung lệch khỏi chữ"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Sai loại (bóng thoại hay không)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Bị coi là hiệu ứng âm thanh"
+ },
+ "web_check_s_merge": {
+  "message": "Dòng bị gộp"
+ },
+ "web_check_s_split": {
+  "message": "Dòng bị tách"
+ },
+ "web_check_s_invent": {
+  "message": "Dòng bịa ra"
+ },
+ "web_check_s_cer": {
+  "message": "Chữ đọc sai"
+ },
+ "web_check_s_cut": {
+  "message": "Câu trả lời bị cắt"
+ },
+ "web_check_s_otherWay": {
+  "message": "Khung viết theo cách khác"
+ },
+ "web_check_s_cost": {
+  "message": "Chi phí mỗi trang"
+ },
+ "web_check_s_time": {
+  "message": "Thời gian mỗi trang"
+ },
+ "web_check_note": {
+  "message": "Tệp kết quả chứa mọi câu trả lời và điểm số, không có khóa. Gửi tệp để so sánh các mô hình."
  }
 }

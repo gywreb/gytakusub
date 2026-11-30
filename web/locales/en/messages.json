@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Generate key"
+ },
+ "web_check_open": {
+  "message": "Check this model"
+ },
+ "web_check_close": {
+  "message": "Close the check"
+ },
+ "web_check_intro": {
+  "message": "{model} reads {pages} pages the app generated (no manga), and what it reads is scored against their known answers: the lines it finds, their marks, boxes and kinds, and their words. It runs on your key and costs what reading those pages costs. Stop at any time and go on later."
+ },
+ "web_check_pages": {
+  "message": "Pages"
+ },
+ "web_check_download": {
+  "message": "Download"
+ },
+ "web_check_cost": {
+  "message": "Cost"
+ },
+ "web_check_time": {
+  "message": "Time"
+ },
+ "web_check_cost_estimate": {
+  "message": "About {cost} (estimate)"
+ },
+ "web_check_cost_so_far": {
+  "message": "{spent} so far, about {rest} more"
+ },
+ "web_check_cost_unknown": {
+  "message": "Not known for this model"
+ },
+ "web_check_time_later": {
+  "message": "Shown after the first pages"
+ },
+ "web_check_time_left": {
+  "message": "About {min} min left"
+ },
+ "web_check_time_took": {
+  "message": "Took about {min} min"
+ },
+ "web_check_start": {
+  "message": "Start"
+ },
+ "web_check_go_on": {
+  "message": "Go on"
+ },
+ "web_check_stop": {
+  "message": "Stop"
+ },
+ "web_check_start_over": {
+  "message": "Start over"
+ },
+ "web_check_export": {
+  "message": "Export results"
+ },
+ "web_check_loading": {
+  "message": "Fetching the check's pages…"
+ },
+ "web_check_load_failed": {
+  "message": "The check's pages couldn't be fetched: {error}"
+ },
+ "web_check_progress": {
+  "message": "{done} of {total} pages read…"
+ },
+ "web_check_stopping": {
+  "message": "Stopping after this page…"
+ },
+ "web_check_stopped_you": {
+  "message": "Stopped. Go on whenever you like: it picks up at page {next}."
+ },
+ "web_check_stopped_provider": {
+  "message": "Stopped ({error}). Go on later: it picks up at page {next}."
+ },
+ "web_check_stopped_network": {
+  "message": "Stopped: no connection ({error}). Go on when you're back online: it picks up at page {next}."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Stopped: a page of the check couldn't be fetched ({error}). Go on to try again: it picks up at page {next}."
+ },
+ "web_check_stopped_engine": {
+  "message": "Stopped: the engine failed on a page ({error}). Go on to try again: it picks up at page {next}."
+ },
+ "web_check_done": {
+  "message": "Done: {pages} pages, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Start over? The {done} pages read so far are deleted."
+ },
+ "web_check_h_score": {
+  "message": "Score"
+ },
+ "web_check_h_value": {
+  "message": "This model"
+ },
+ "web_check_h_gate": {
+  "message": "Gate"
+ },
+ "web_check_gate_least": {
+  "message": "at least {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "at most {limit}"
+ },
+ "web_check_pass": {
+  "message": "passed"
+ },
+ "web_check_fail": {
+  "message": "missed"
+ },
+ "web_check_s_valid": {
+  "message": "Answers read"
+ },
+ "web_check_s_returned": {
+  "message": "Lines returned"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Wrong mark"
+ },
+ "web_check_s_miss": {
+  "message": "Lines missed"
+ },
+ "web_check_s_noMark": {
+  "message": "No mark"
+ },
+ "web_check_s_boxOff": {
+  "message": "Box off its lettering"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Wrong kind (bubble or not)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Taken for a sound effect"
+ },
+ "web_check_s_merge": {
+  "message": "Lines merged"
+ },
+ "web_check_s_split": {
+  "message": "Lines split"
+ },
+ "web_check_s_invent": {
+  "message": "Lines invented"
+ },
+ "web_check_s_cer": {
+  "message": "Letters misread"
+ },
+ "web_check_s_cut": {
+  "message": "Answers cut off"
+ },
+ "web_check_s_otherWay": {
+  "message": "Boxes written another way"
+ },
+ "web_check_s_cost": {
+  "message": "Cost a page"
+ },
+ "web_check_s_time": {
+  "message": "Time a page"
+ },
+ "web_check_note": {
+  "message": "The results file holds every answer and the scores, and no key. Send it to compare models."
  }
 }

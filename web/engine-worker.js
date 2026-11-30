@@ -25,7 +25,11 @@ self.onmessage = async (e) => {
       e.data.bitmap.close();
       const jobId = ++seq;
       jobs.set(jobId, job);
-      const slices = job.slices.map((s) => ({ b64: s.b64, mediaType: s.mediaType, cw: s.cw, ch: s.ch, tagFrom: s.tagFrom, tagTo: s.tagTo, x: s.x, y: s.y, w: s.w, h: s.h }));
+      const slices = job.slices.map((s) => ({
+        b64: s.b64, mediaType: s.mediaType, cw: s.cw, ch: s.ch, tagFrom: s.tagFrom, tagTo: s.tagTo, x: s.x, y: s.y, w: s.w, h: s.h,
+        // what the analysis found, for the model check (check/score.js): the stamped regions and the text lines
+        ...(e.data.found ? { found: { regions: s.analysis.regions.map((r) => ({ id: r.id, kind: r.kind, box: r.box })), lines: (s.analysis.lines || []).map((l) => ({ x: l.x, y: l.y, w: l.w, h: l.h })) } } : {}),
+      }));
       self.postMessage({ id, ok: true, jobId, slices, width: job.width, height: job.height, work: job.work });
     } else if (type === "prefill") {
       // while Claude answers: fill the page's textured areas ahead (engine/page.js prefillPage),

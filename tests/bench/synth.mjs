@@ -136,10 +136,15 @@ export function makePage(seed, opts = {}) {
   if (r() < 0.33 && panels.length) {
     const p = r.pick(panels), s = Math.round(r.range(50, 110));
     const text = script === "ja" || script === "zh" ? r.pick(["ドン", "ゴゴゴ", "バン", "ザッ"]) : script === "ko" ? r.pick(["쾅", "두근", "휙"]) : r.pick(["BOOM", "CRASH", "WHAM", "BAM"]);
-    t.save(); t.translate(p.x + p.w * r.range(0.2, 0.8), p.y + p.h * r.range(0.3, 0.8)); t.rotate(r.range(-0.4, 0.4));
+    const ox = p.x + p.w * r.range(0.2, 0.8), oy = p.y + p.h * r.range(0.3, 0.8), a = r.range(-0.4, 0.4); // (drawn in this order, as before)
+    t.save(); t.translate(ox, oy); t.rotate(a);
     t.font = `bold ${s}px "${CJK_FONTS.ja[0]}"`; t.lineWidth = s * 0.12; t.strokeStyle = "#fff"; t.strokeText(text, 0, 0); t.fillStyle = "#111"; t.fillText(text, 0, 0);
+    // where it is drawn (the reading check: a line there labelled anything but a sound effect is one to leave)
+    const m = t.measureText(text), up = m.actualBoundingBoxAscent + s * 0.06, down = m.actualBoundingBoxDescent + s * 0.06, w = m.width + s * 0.12;
+    const corners = [[-s * 0.06, -up], [w, -up], [w, down], [-s * 0.06, down]].map(([x, y]) => [ox + x * Math.cos(a) - y * Math.sin(a), oy + x * Math.sin(a) + y * Math.cos(a)]);
+    const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
     t.restore();
-    sfx.push({ text });
+    sfx.push({ text, box: { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) } });
   }
   // input = truth + the lettering
   const input = createCanvas(W, H), ix = input.getContext("2d");

@@ -36,6 +36,7 @@ Gytakusub finds the text and the speech bubbles on a page, asks Claude to transl
 - **Consistent across pages.** Names and recent lines carry over from page to page. You can teach it a glossary or fix any line.
 - **20 target languages**, or type any other. The interface comes in 10 of them.
 - **On your phone too.** The web app translates screenshots, or a whole chapter from a link through a free fetcher you run on your own Cloudflare account.
+- **Check a model before you rely on it.** The web app can measure how a model reads, on 150 generated pages whose answers are known, with your own key.
 - **Analysed on your device.** Text and bubbles are found in your browser, on the graphics card when there is one. Only the page image goes to Claude.
 
 ![A screentone bubble and a caption before and after erasing: the screentone continues where the letters were](docs/media/erasing.png)

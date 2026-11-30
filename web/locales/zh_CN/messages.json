@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "生成密钥"
+ },
+ "web_check_open": {
+  "message": "检查这个模型"
+ },
+ "web_check_close": {
+  "message": "关闭检查"
+ },
+ "web_check_intro": {
+  "message": "{model} 会读取应用生成的 {pages} 页(不是漫画),并把读到的内容与已知答案对照评分:找到的行,它们的编号、框和类型,以及文字。检查使用你的密钥,费用与读取这些页面相同。可以随时停止,稍后继续。"
+ },
+ "web_check_pages": {
+  "message": "页数"
+ },
+ "web_check_download": {
+  "message": "下载"
+ },
+ "web_check_cost": {
+  "message": "费用"
+ },
+ "web_check_time": {
+  "message": "时间"
+ },
+ "web_check_cost_estimate": {
+  "message": "约 {cost}(估计)"
+ },
+ "web_check_cost_so_far": {
+  "message": "已花 {spent},还需约 {rest}"
+ },
+ "web_check_cost_unknown": {
+  "message": "此模型未知"
+ },
+ "web_check_time_later": {
+  "message": "读完前几页后显示"
+ },
+ "web_check_time_left": {
+  "message": "还剩约 {min} 分钟"
+ },
+ "web_check_time_took": {
+  "message": "用时约 {min} 分钟"
+ },
+ "web_check_start": {
+  "message": "开始"
+ },
+ "web_check_go_on": {
+  "message": "继续"
+ },
+ "web_check_stop": {
+  "message": "停止"
+ },
+ "web_check_start_over": {
+  "message": "重新开始"
+ },
+ "web_check_export": {
+  "message": "导出结果"
+ },
+ "web_check_loading": {
+  "message": "正在获取检查用的页面…"
+ },
+ "web_check_load_failed": {
+  "message": "无法获取检查用的页面:{error}"
+ },
+ "web_check_progress": {
+  "message": "已读 {done}/{total} 页…"
+ },
+ "web_check_stopping": {
+  "message": "读完这一页后停止…"
+ },
+ "web_check_stopped_you": {
+  "message": "已停止。随时可以继续:将从第 {next} 页接着读。"
+ },
+ "web_check_stopped_provider": {
+  "message": "已停止({error})。稍后继续:将从第 {next} 页接着读。"
+ },
+ "web_check_stopped_network": {
+  "message": "已停止:没有网络连接({error})。恢复联网后继续:将从第 {next} 页接着读。"
+ },
+ "web_check_stopped_fetch": {
+  "message": "已停止:无法获取检查用的一页({error})。继续即可重试:将从第 {next} 页接着读。"
+ },
+ "web_check_stopped_engine": {
+  "message": "已停止:引擎处理一页时出错({error})。继续即可重试:将从第 {next} 页接着读。"
+ },
+ "web_check_done": {
+  "message": "完成:{pages} 页,{cost}。"
+ },
+ "web_check_confirm_restart": {
+  "message": "重新开始?目前已读的 {done} 页将被删除。"
+ },
+ "web_check_h_score": {
+  "message": "指标"
+ },
+ "web_check_h_value": {
+  "message": "此模型"
+ },
+ "web_check_h_gate": {
+  "message": "门槛"
+ },
+ "web_check_gate_least": {
+  "message": "至少 {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "至多 {limit}"
+ },
+ "web_check_pass": {
+  "message": "通过"
+ },
+ "web_check_fail": {
+  "message": "未通过"
+ },
+ "web_check_s_valid": {
+  "message": "读到的回答"
+ },
+ "web_check_s_returned": {
+  "message": "返回的行"
+ },
+ "web_check_s_wrongMark": {
+  "message": "编号错误"
+ },
+ "web_check_s_miss": {
+  "message": "漏掉的行"
+ },
+ "web_check_s_noMark": {
+  "message": "没有编号"
+ },
+ "web_check_s_boxOff": {
+  "message": "框偏离文字"
+ },
+ "web_check_s_wrongKind": {
+  "message": "类型错误(是否气泡)"
+ },
+ "web_check_s_asSfx": {
+  "message": "被当作音效"
+ },
+ "web_check_s_merge": {
+  "message": "合并的行"
+ },
+ "web_check_s_split": {
+  "message": "拆开的行"
+ },
+ "web_check_s_invent": {
+  "message": "编造的行"
+ },
+ "web_check_s_cer": {
+  "message": "读错的字符"
+ },
+ "web_check_s_cut": {
+  "message": "被截断的回答"
+ },
+ "web_check_s_otherWay": {
+  "message": "用其他写法的框"
+ },
+ "web_check_s_cost": {
+  "message": "每页费用"
+ },
+ "web_check_s_time": {
+  "message": "每页时间"
+ },
+ "web_check_note": {
+  "message": "结果文件包含每个回答和评分,不含密钥。发送它即可比较模型。"
  }
 }

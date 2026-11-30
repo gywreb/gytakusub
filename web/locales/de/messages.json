@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Schlüssel erstellen"
+ },
+ "web_check_open": {
+  "message": "Dieses Modell prüfen"
+ },
+ "web_check_close": {
+  "message": "Prüfung schließen"
+ },
+ "web_check_intro": {
+  "message": "{model} liest {pages} Seiten, die die App erzeugt hat (kein Manga), und was es liest, wird mit den bekannten Antworten verglichen: die gefundenen Zeilen, ihre Markierungen, Rahmen und Arten und ihre Wörter. Es läuft über deinen Schlüssel und kostet, was das Lesen dieser Seiten kostet. Du kannst jederzeit anhalten und später weitermachen."
+ },
+ "web_check_pages": {
+  "message": "Seiten"
+ },
+ "web_check_download": {
+  "message": "Download"
+ },
+ "web_check_cost": {
+  "message": "Kosten"
+ },
+ "web_check_time": {
+  "message": "Zeit"
+ },
+ "web_check_cost_estimate": {
+  "message": "Etwa {cost} (geschätzt)"
+ },
+ "web_check_cost_so_far": {
+  "message": "Bisher {spent}, etwa {rest} mehr"
+ },
+ "web_check_cost_unknown": {
+  "message": "Für dieses Modell unbekannt"
+ },
+ "web_check_time_later": {
+  "message": "Nach den ersten Seiten angezeigt"
+ },
+ "web_check_time_left": {
+  "message": "Noch etwa {min} Min."
+ },
+ "web_check_time_took": {
+  "message": "Dauerte etwa {min} Min."
+ },
+ "web_check_start": {
+  "message": "Starten"
+ },
+ "web_check_go_on": {
+  "message": "Weitermachen"
+ },
+ "web_check_stop": {
+  "message": "Anhalten"
+ },
+ "web_check_start_over": {
+  "message": "Neu beginnen"
+ },
+ "web_check_export": {
+  "message": "Ergebnisse exportieren"
+ },
+ "web_check_loading": {
+  "message": "Die Seiten der Prüfung werden geladen …"
+ },
+ "web_check_load_failed": {
+  "message": "Die Seiten der Prüfung konnten nicht geladen werden: {error}"
+ },
+ "web_check_progress": {
+  "message": "{done} von {total} Seiten gelesen …"
+ },
+ "web_check_stopping": {
+  "message": "Hält nach dieser Seite an …"
+ },
+ "web_check_stopped_you": {
+  "message": "Angehalten. Mach weiter, wann du willst: Es geht bei Seite {next} weiter."
+ },
+ "web_check_stopped_provider": {
+  "message": "Angehalten ({error}). Mach später weiter: Es geht bei Seite {next} weiter."
+ },
+ "web_check_stopped_network": {
+  "message": "Angehalten: keine Verbindung ({error}). Mach weiter, wenn du wieder online bist: Es geht bei Seite {next} weiter."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Angehalten: Eine Seite der Prüfung konnte nicht geladen werden ({error}). Mach weiter, um es erneut zu versuchen: Es geht bei Seite {next} weiter."
+ },
+ "web_check_stopped_engine": {
+  "message": "Angehalten: Die Engine ist an einer Seite gescheitert ({error}). Mach weiter, um es erneut zu versuchen: Es geht bei Seite {next} weiter."
+ },
+ "web_check_done": {
+  "message": "Fertig: {pages} Seiten, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Neu beginnen? Die {done} bisher gelesenen Seiten werden gelöscht."
+ },
+ "web_check_h_score": {
+  "message": "Wert"
+ },
+ "web_check_h_value": {
+  "message": "Dieses Modell"
+ },
+ "web_check_h_gate": {
+  "message": "Schwelle"
+ },
+ "web_check_gate_least": {
+  "message": "mindestens {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "höchstens {limit}"
+ },
+ "web_check_pass": {
+  "message": "erreicht"
+ },
+ "web_check_fail": {
+  "message": "verfehlt"
+ },
+ "web_check_s_valid": {
+  "message": "Gelesene Antworten"
+ },
+ "web_check_s_returned": {
+  "message": "Gelieferte Zeilen"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Falsche Markierung"
+ },
+ "web_check_s_miss": {
+  "message": "Verpasste Zeilen"
+ },
+ "web_check_s_noMark": {
+  "message": "Keine Markierung"
+ },
+ "web_check_s_boxOff": {
+  "message": "Rahmen neben der Schrift"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Falsche Art (Blase oder nicht)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Für Soundeffekt gehalten"
+ },
+ "web_check_s_merge": {
+  "message": "Zusammengelegte Zeilen"
+ },
+ "web_check_s_split": {
+  "message": "Geteilte Zeilen"
+ },
+ "web_check_s_invent": {
+  "message": "Erfundene Zeilen"
+ },
+ "web_check_s_cer": {
+  "message": "Falsch gelesene Zeichen"
+ },
+ "web_check_s_cut": {
+  "message": "Abgeschnittene Antworten"
+ },
+ "web_check_s_otherWay": {
+  "message": "Rahmen anders angegeben"
+ },
+ "web_check_s_cost": {
+  "message": "Kosten pro Seite"
+ },
+ "web_check_s_time": {
+  "message": "Zeit pro Seite"
+ },
+ "web_check_note": {
+  "message": "Die Ergebnisdatei enthält jede Antwort und die Werte, aber keinen Schlüssel. Schick sie, um Modelle zu vergleichen."
  }
 }

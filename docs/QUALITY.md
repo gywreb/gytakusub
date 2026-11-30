@@ -143,9 +143,41 @@ on the owner's reports, at their measured rates: a line left out (3.2%), the mar
 makes them three times as often, and the errors other readers make: dialogue labelled a sound
 effect, two lines given as one or one as two, the same line twice, a line for a region with no
 lettering, every box in another convention (half its answers), an answer cut off (one in twenty).
-Its numbers are mine until 5.0's reading check measures real models. Every generated row counts
+Its numbers are mine until 5.0's reading check measures real models (below). Every generated row counts
 `delivered`: lines whose lettering was erased and whose translation sits inside their own bubble
 (or over their own free text).
+
+### The model check
+
+How a real model reads is measured in the app, with the person's own key: Settings → Check this
+model (the web app, 4.2.0; [ADR 0033](adr/0033-the-model-check.md)). The model reads 150 generated
+pages (`reading-1`: seeds 10000–10149, all seven scripts; a third plain, a third with the bubble
+shapes from the owner's chapters, a third with the webtoon's dark bubbles and text printed on
+objects). Each page goes through the same engine and the same request as a real page, with fixed
+settings, and every line of the answer is scored against the page's known one
+(`extension/check/score.js`), after the engine's repair: returned, missed, labelled a sound effect,
+merged, split, wrong mark, no mark, box off its lettering, wrong kind (bubble or not), letters
+misread; per answer, valid, cut off and boxes written another way; per item, invented. The gates:
+valid answers at least 99%, lines returned at least 98%, wrong marks at most 2%.
+
+The scoring was checked against the bench's simulated readers on the 150 pages as the app gets
+them (their JPEG files), where every error is known (`bench/check-score.mjs --set`), as shares
+of all lines (the app gives wrong marks, no marks, boxes off and wrong kinds as shares of the lines
+returned):
+
+| Reader | Lines | Returned | Missed | Wrong mark | No mark | Box off | Split | Merged |
+|---|---|---|---|---|---|---|---|---|
+| Exact: did | 1,124 | | 0 | 0 | 0 | 0 | 0 | 0 |
+| Exact: scored | 1,124 | 100% | 0 | 0 | 0 | 0 | 0 | 0 |
+| Strong: did | 1,124 | | 3.6% | 1.2% | 5.1% | 2.0% | 0 | 0 |
+| Strong: scored | 1,124 | 96.4% | 3.6% | 1.2% | 5.1% | 1.9% | 0 | 0 |
+| Weak: did | 1,124 | | 11.3% | 1.9% | 14.4% | 5.0% | 4.1% | 0.5% |
+| Weak: scored | 1,124 | 87.8% | 11.3% | 1.9% | 14.4% | 5.0% | 4.0% | 0.5% |
+
+Where they differ: a box moved off its lettering near the page's edge can still lie on it; and
+the engine kept the contract's way of writing boxes for 2 of the weak reader's 150 answers written
+another way, which leaves those boxes off. A line labelled a sound effect inside a bubble is
+repaired by the engine and counted returned (the weak reader labelled 2.5% so; 0.9% stayed so).
 
 ### The measures
 
@@ -215,6 +247,14 @@ lettering and bubbles cut by the image's edge, as a webtoon episode has them; `-
 bubbles the image's edge cuts at their lettering, through its nearest row or just short of it. Both benches erase
 with the learned text mask, as the product does since 3.4; `--rules` erases with the rules alone
 (the setting off). Each row has `textMask` and `maskMs`, the mask's time on one CPU thread.
+
+The model check's pages are drawn by `bench/check-set.mjs` (the same files every time from the same
+seeds), and its scoring is checked by `bench/check-score.mjs`:
+
+```sh
+node bench/check-set.mjs /tmp/sets --max 20                             # run until it writes set.json
+node bench/check-score.mjs 10000 50 --set /tmp/sets/reading-1           # simulated readers on those pages
+```
 
 `bench/detectors.mjs` measures what a candidate detector finds, not what the engine makes of it:
 a text detector's lines against today's line finding, on generated pages or a debug report, and
