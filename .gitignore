@@ -12,6 +12,7 @@ web/engine/
 web/vendor/
 web/prompt.js
 web/readers/
+web/check/
 web/usage.js
 web/text.js
 web/i18n.js

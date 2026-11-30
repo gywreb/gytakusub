@@ -8,6 +8,7 @@ import { summary, usageView, fmtUsd, dayStart, PRICES_CHECKED, PRICE_SOURCE } fr
 import { readClaudeUsage, onClaudeUsage, clearClaudeUsage } from "./claude-usage.js";
 import qrcode from "./lib/qrcode.mjs";
 import { buildReport } from "./report.js";
+import { openCheck } from "./model-check.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -514,6 +515,7 @@ function readSettings() {
 }
 $("btnSettings").onclick = () => { fillSettings(); dlg.showModal(); };
 $("sShow").onclick = () => { const i = $("sApiKey"); i.type = i.type === "password" ? "text" : "password"; $("sShow").textContent = t(i.type === "password" ? "opt_show" : "opt_hide"); };
+$("sCheck").onclick = () => openCheck(readSettings());
 $("sTest").onclick = async () => {
   const s = readSettings(); $("sMsg").className = "hint"; $("sMsg").textContent = t("opt_testing");
   try { await testKey(s); $("sMsg").className = "hint ok"; $("sMsg").textContent = t("opt_key_works", { model: s.model }); }

@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Gerar chave"
+ },
+ "web_check_open": {
+  "message": "Verificar este modelo"
+ },
+ "web_check_close": {
+  "message": "Fechar a verificação"
+ },
+ "web_check_intro": {
+  "message": "{model} lê {pages} páginas geradas pelo app (nada de mangá), e o que ele lê é pontuado contra as respostas conhecidas: as linhas que encontra, suas marcas, caixas e tipos, e suas palavras. Usa a sua chave e custa o que custa ler essas páginas. Pare quando quiser e continue depois."
+ },
+ "web_check_pages": {
+  "message": "Páginas"
+ },
+ "web_check_download": {
+  "message": "Download"
+ },
+ "web_check_cost": {
+  "message": "Custo"
+ },
+ "web_check_time": {
+  "message": "Tempo"
+ },
+ "web_check_cost_estimate": {
+  "message": "Cerca de {cost} (estimativa)"
+ },
+ "web_check_cost_so_far": {
+  "message": "{spent} até agora, cerca de {rest} a mais"
+ },
+ "web_check_cost_unknown": {
+  "message": "Desconhecido para este modelo"
+ },
+ "web_check_time_later": {
+  "message": "Mostrado após as primeiras páginas"
+ },
+ "web_check_time_left": {
+  "message": "Faltam cerca de {min} min"
+ },
+ "web_check_time_took": {
+  "message": "Levou cerca de {min} min"
+ },
+ "web_check_start": {
+  "message": "Começar"
+ },
+ "web_check_go_on": {
+  "message": "Continuar"
+ },
+ "web_check_stop": {
+  "message": "Parar"
+ },
+ "web_check_start_over": {
+  "message": "Recomeçar"
+ },
+ "web_check_export": {
+  "message": "Exportar resultados"
+ },
+ "web_check_loading": {
+  "message": "Baixando as páginas da verificação…"
+ },
+ "web_check_load_failed": {
+  "message": "Não foi possível baixar as páginas da verificação: {error}"
+ },
+ "web_check_progress": {
+  "message": "{done} de {total} páginas lidas…"
+ },
+ "web_check_stopping": {
+  "message": "Parando após esta página…"
+ },
+ "web_check_stopped_you": {
+  "message": "Parado. Continue quando quiser: recomeça na página {next}."
+ },
+ "web_check_stopped_provider": {
+  "message": "Parado ({error}). Continue depois: recomeça na página {next}."
+ },
+ "web_check_stopped_network": {
+  "message": "Parado: sem conexão ({error}). Continue quando estiver online: recomeça na página {next}."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Parado: não foi possível baixar uma página da verificação ({error}). Continue para tentar de novo: recomeça na página {next}."
+ },
+ "web_check_stopped_engine": {
+  "message": "Parado: o motor falhou em uma página ({error}). Continue para tentar de novo: recomeça na página {next}."
+ },
+ "web_check_done": {
+  "message": "Pronto: {pages} páginas, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Recomeçar? As {done} páginas lidas até agora serão apagadas."
+ },
+ "web_check_h_score": {
+  "message": "Pontuação"
+ },
+ "web_check_h_value": {
+  "message": "Este modelo"
+ },
+ "web_check_h_gate": {
+  "message": "Limite"
+ },
+ "web_check_gate_least": {
+  "message": "no mínimo {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "no máximo {limit}"
+ },
+ "web_check_pass": {
+  "message": "atingido"
+ },
+ "web_check_fail": {
+  "message": "não atingido"
+ },
+ "web_check_s_valid": {
+  "message": "Respostas lidas"
+ },
+ "web_check_s_returned": {
+  "message": "Linhas devolvidas"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Marca errada"
+ },
+ "web_check_s_miss": {
+  "message": "Linhas perdidas"
+ },
+ "web_check_s_noMark": {
+  "message": "Sem marca"
+ },
+ "web_check_s_boxOff": {
+  "message": "Caixa fora do texto"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Tipo errado (balão ou não)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Tomada por efeito sonoro"
+ },
+ "web_check_s_merge": {
+  "message": "Linhas juntadas"
+ },
+ "web_check_s_split": {
+  "message": "Linhas divididas"
+ },
+ "web_check_s_invent": {
+  "message": "Linhas inventadas"
+ },
+ "web_check_s_cer": {
+  "message": "Letras lidas errado"
+ },
+ "web_check_s_cut": {
+  "message": "Respostas cortadas"
+ },
+ "web_check_s_otherWay": {
+  "message": "Caixas escritas de outro jeito"
+ },
+ "web_check_s_cost": {
+  "message": "Custo por página"
+ },
+ "web_check_s_time": {
+  "message": "Tempo por página"
+ },
+ "web_check_note": {
+  "message": "O arquivo de resultados guarda cada resposta e as pontuações, e nenhuma chave. Envie-o para comparar modelos."
  }
 }

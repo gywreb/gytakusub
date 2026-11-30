@@ -12,7 +12,7 @@ const ext = (p) => path.join(root, "extension", p), web = (p) => path.join(root,
 for (const f of ["prompt.js", "text.js", "usage.js", "i18n.js", "languages.js", "LICENSE", "THIRD_PARTY.md"]) fs.copyFileSync(ext(f), web(f));
 fs.copyFileSync(path.join(root, "fetcher", "worker.js"), web("fetcher-worker.js"));
 fs.copyFileSync(path.join(root, "fetcher", "guide-sources.json"), web("fetcher-guide.json")); // the setup guide shows when it was last checked
-for (const dir of ["engine", "readers", "vendor", "fonts", "_locales"]) {
+for (const dir of ["engine", "readers", "check", "vendor", "fonts", "_locales"]) {
   fs.rmSync(web(dir), { recursive: true, force: true });
   fs.cpSync(ext(dir), web(dir), { recursive: true });
 }

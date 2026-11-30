@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Buat kunci"
+ },
+ "web_check_open": {
+  "message": "Periksa model ini"
+ },
+ "web_check_close": {
+  "message": "Tutup pemeriksaan"
+ },
+ "web_check_intro": {
+  "message": "{model} membaca {pages} halaman buatan aplikasi (bukan manga), lalu hasil bacaannya dinilai terhadap jawaban yang sudah diketahui: baris yang ditemukan, tanda, kotak, dan jenisnya, serta kata-katanya. Pemeriksaan memakai kuncimu dan biayanya sama dengan membaca halaman-halaman itu. Berhenti kapan saja dan lanjutkan nanti."
+ },
+ "web_check_pages": {
+  "message": "Halaman"
+ },
+ "web_check_download": {
+  "message": "Unduhan"
+ },
+ "web_check_cost": {
+  "message": "Biaya"
+ },
+ "web_check_time": {
+  "message": "Waktu"
+ },
+ "web_check_cost_estimate": {
+  "message": "Sekitar {cost} (perkiraan)"
+ },
+ "web_check_cost_so_far": {
+  "message": "{spent} sejauh ini, sekitar {rest} lagi"
+ },
+ "web_check_cost_unknown": {
+  "message": "Tidak diketahui untuk model ini"
+ },
+ "web_check_time_later": {
+  "message": "Ditampilkan setelah halaman pertama"
+ },
+ "web_check_time_left": {
+  "message": "Sekitar {min} menit lagi"
+ },
+ "web_check_time_took": {
+  "message": "Butuh sekitar {min} menit"
+ },
+ "web_check_start": {
+  "message": "Mulai"
+ },
+ "web_check_go_on": {
+  "message": "Lanjutkan"
+ },
+ "web_check_stop": {
+  "message": "Berhenti"
+ },
+ "web_check_start_over": {
+  "message": "Mulai dari awal"
+ },
+ "web_check_export": {
+  "message": "Ekspor hasil"
+ },
+ "web_check_loading": {
+  "message": "Mengambil halaman pemeriksaan…"
+ },
+ "web_check_load_failed": {
+  "message": "Halaman pemeriksaan tidak bisa diambil: {error}"
+ },
+ "web_check_progress": {
+  "message": "{done} dari {total} halaman dibaca…"
+ },
+ "web_check_stopping": {
+  "message": "Berhenti setelah halaman ini…"
+ },
+ "web_check_stopped_you": {
+  "message": "Berhenti. Lanjutkan kapan pun: dimulai lagi dari halaman {next}."
+ },
+ "web_check_stopped_provider": {
+  "message": "Berhenti ({error}). Lanjutkan nanti: dimulai lagi dari halaman {next}."
+ },
+ "web_check_stopped_network": {
+  "message": "Berhenti: tidak ada koneksi ({error}). Lanjutkan saat kembali online: dimulai lagi dari halaman {next}."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Berhenti: satu halaman pemeriksaan tidak bisa diambil ({error}). Lanjutkan untuk mencoba lagi: dimulai lagi dari halaman {next}."
+ },
+ "web_check_stopped_engine": {
+  "message": "Berhenti: mesin gagal pada satu halaman ({error}). Lanjutkan untuk mencoba lagi: dimulai lagi dari halaman {next}."
+ },
+ "web_check_done": {
+  "message": "Selesai: {pages} halaman, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Mulai dari awal? {done} halaman yang sudah dibaca akan dihapus."
+ },
+ "web_check_h_score": {
+  "message": "Nilai"
+ },
+ "web_check_h_value": {
+  "message": "Model ini"
+ },
+ "web_check_h_gate": {
+  "message": "Batas"
+ },
+ "web_check_gate_least": {
+  "message": "minimal {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "maksimal {limit}"
+ },
+ "web_check_pass": {
+  "message": "lolos"
+ },
+ "web_check_fail": {
+  "message": "tidak lolos"
+ },
+ "web_check_s_valid": {
+  "message": "Jawaban terbaca"
+ },
+ "web_check_s_returned": {
+  "message": "Baris dikembalikan"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Tanda salah"
+ },
+ "web_check_s_miss": {
+  "message": "Baris terlewat"
+ },
+ "web_check_s_noMark": {
+  "message": "Tanpa tanda"
+ },
+ "web_check_s_boxOff": {
+  "message": "Kotak di luar tulisan"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Jenis salah (balon atau bukan)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Dikira efek suara"
+ },
+ "web_check_s_merge": {
+  "message": "Baris digabung"
+ },
+ "web_check_s_split": {
+  "message": "Baris dipecah"
+ },
+ "web_check_s_invent": {
+  "message": "Baris dikarang"
+ },
+ "web_check_s_cer": {
+  "message": "Huruf salah baca"
+ },
+ "web_check_s_cut": {
+  "message": "Jawaban terpotong"
+ },
+ "web_check_s_otherWay": {
+  "message": "Kotak ditulis dengan cara lain"
+ },
+ "web_check_s_cost": {
+  "message": "Biaya per halaman"
+ },
+ "web_check_s_time": {
+  "message": "Waktu per halaman"
+ },
+ "web_check_note": {
+  "message": "Berkas hasil berisi setiap jawaban dan nilainya, tanpa kunci. Kirimkan untuk membandingkan model."
  }
 }

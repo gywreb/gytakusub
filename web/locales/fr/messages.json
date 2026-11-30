@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "Générer une clé"
+ },
+ "web_check_open": {
+  "message": "Tester ce modèle"
+ },
+ "web_check_close": {
+  "message": "Fermer le test"
+ },
+ "web_check_intro": {
+  "message": "{model} lit {pages} pages générées par l'appli (aucun manga), et ce qu'il lit est noté d'après leurs réponses connues : les lignes trouvées, leurs repères, cadres et types, et leurs mots. Le test utilise ta clé et coûte ce que coûte la lecture de ces pages. Tu peux t'arrêter quand tu veux et reprendre plus tard."
+ },
+ "web_check_pages": {
+  "message": "Pages"
+ },
+ "web_check_download": {
+  "message": "Téléchargement"
+ },
+ "web_check_cost": {
+  "message": "Coût"
+ },
+ "web_check_time": {
+  "message": "Durée"
+ },
+ "web_check_cost_estimate": {
+  "message": "Environ {cost} (estimation)"
+ },
+ "web_check_cost_so_far": {
+  "message": "{spent} jusqu'ici, environ {rest} de plus"
+ },
+ "web_check_cost_unknown": {
+  "message": "Inconnu pour ce modèle"
+ },
+ "web_check_time_later": {
+  "message": "Affichée après les premières pages"
+ },
+ "web_check_time_left": {
+  "message": "Encore environ {min} min"
+ },
+ "web_check_time_took": {
+  "message": "A pris environ {min} min"
+ },
+ "web_check_start": {
+  "message": "Démarrer"
+ },
+ "web_check_go_on": {
+  "message": "Reprendre"
+ },
+ "web_check_stop": {
+  "message": "Arrêter"
+ },
+ "web_check_start_over": {
+  "message": "Recommencer"
+ },
+ "web_check_export": {
+  "message": "Exporter les résultats"
+ },
+ "web_check_loading": {
+  "message": "Téléchargement des pages du test…"
+ },
+ "web_check_load_failed": {
+  "message": "Les pages du test n'ont pas pu être téléchargées : {error}"
+ },
+ "web_check_progress": {
+  "message": "{done} pages lues sur {total}…"
+ },
+ "web_check_stopping": {
+  "message": "Arrêt après cette page…"
+ },
+ "web_check_stopped_you": {
+  "message": "Arrêté. Reprends quand tu veux : il repart à la page {next}."
+ },
+ "web_check_stopped_provider": {
+  "message": "Arrêté ({error}). Reprends plus tard : il repart à la page {next}."
+ },
+ "web_check_stopped_network": {
+  "message": "Arrêté : pas de connexion ({error}). Reprends une fois en ligne : il repart à la page {next}."
+ },
+ "web_check_stopped_fetch": {
+  "message": "Arrêté : une page du test n'a pas pu être téléchargée ({error}). Reprends pour réessayer : il repart à la page {next}."
+ },
+ "web_check_stopped_engine": {
+  "message": "Arrêté : le moteur a échoué sur une page ({error}). Reprends pour réessayer : il repart à la page {next}."
+ },
+ "web_check_done": {
+  "message": "Terminé : {pages} pages, {cost}."
+ },
+ "web_check_confirm_restart": {
+  "message": "Recommencer ? Les {done} pages lues jusqu'ici seront supprimées."
+ },
+ "web_check_h_score": {
+  "message": "Mesure"
+ },
+ "web_check_h_value": {
+  "message": "Ce modèle"
+ },
+ "web_check_h_gate": {
+  "message": "Seuil"
+ },
+ "web_check_gate_least": {
+  "message": "au moins {limit}"
+ },
+ "web_check_gate_most": {
+  "message": "au plus {limit}"
+ },
+ "web_check_pass": {
+  "message": "atteint"
+ },
+ "web_check_fail": {
+  "message": "manqué"
+ },
+ "web_check_s_valid": {
+  "message": "Réponses lues"
+ },
+ "web_check_s_returned": {
+  "message": "Lignes rendues"
+ },
+ "web_check_s_wrongMark": {
+  "message": "Mauvais repère"
+ },
+ "web_check_s_miss": {
+  "message": "Lignes manquées"
+ },
+ "web_check_s_noMark": {
+  "message": "Sans repère"
+ },
+ "web_check_s_boxOff": {
+  "message": "Cadre à côté du texte"
+ },
+ "web_check_s_wrongKind": {
+  "message": "Mauvais type (bulle ou non)"
+ },
+ "web_check_s_asSfx": {
+  "message": "Prise pour un bruitage"
+ },
+ "web_check_s_merge": {
+  "message": "Lignes fusionnées"
+ },
+ "web_check_s_split": {
+  "message": "Lignes coupées"
+ },
+ "web_check_s_invent": {
+  "message": "Lignes inventées"
+ },
+ "web_check_s_cer": {
+  "message": "Caractères mal lus"
+ },
+ "web_check_s_cut": {
+  "message": "Réponses tronquées"
+ },
+ "web_check_s_otherWay": {
+  "message": "Cadres écrits autrement"
+ },
+ "web_check_s_cost": {
+  "message": "Coût par page"
+ },
+ "web_check_s_time": {
+  "message": "Durée par page"
+ },
+ "web_check_note": {
+  "message": "Le fichier de résultats contient chaque réponse et les mesures, et aucune clé. Envoie-le pour comparer les modèles."
  }
 }

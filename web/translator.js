@@ -9,7 +9,19 @@ import { t } from "./i18n.js";
 import { lamaAllowed, lamaSeen } from "./lama-guard.js";
 
 // every answer is logged as it arrives, so a page whose other slice fails still counts what it cost
-const callAndRecord = (settings, slice, ctx) => readSlice(settings, slice, ctx).then((r) => { recordClaudeUsage(r); return r; });
+export const callAndRecord = (settings, slice, ctx) => readSlice(settings, slice, ctx).then((r) => { recordClaudeUsage(r); return r; });
+
+/**
+ * One page of the model check (check/run.js prepare): analysed and stamped by the engine as a real
+ * page is, each slice with what the analysis found. drop() frees the engine's part of it.
+ */
+export async function prepareForCheck(blob, engineSettings) {
+  return onFreshEngine(async () => {
+    const bitmap = await createImageBitmap(blob);
+    const r = await rpc({ type: "prepare", bitmap, settings: engineSettings, found: true }, [bitmap]);
+    return { slices: r.slices, drop: () => rpc({ type: "drop", jobId: r.jobId }).catch(() => {}) };
+  });
+}
 
 const GyText = globalThis.GyText;
 

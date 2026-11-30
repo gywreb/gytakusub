@@ -4,6 +4,17 @@ All notable changes to Gytakusub are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [4.2.0] — 2026-11-30
+
+### Added
+- **Check this model** (web app: Settings → Check this model). The model in Settings reads 150 pages the app generated, whose every line is known, and what it reads is scored line by line: lines returned and missed, wrong or missing marks, boxes off their lettering, wrong kinds, lines merged, split or invented, and letters misread. It shows the pages, the download (about 60 MB, a page at a time) and an estimate of the cost before it starts, then the time left. You can stop it and go on later: it picks up where it stopped. A spent budget or a refused key stops it with the reason, and a busy answer is tried again. The scores show the gates every model must pass (valid answers at least 99%, lines returned at least 98%, wrong marks at most 2%). The results file you export holds every answer and the scores, and no key. Its calls are counted in the costs like any page. In 10 languages. [ADR 0033](docs/adr/0033-the-model-check.md)
+
+### Development
+- The check's pages are drawn by `tests/bench/check-set.mjs` and kept on the branch `check-sets/reading-1`; the app fetches them at a pinned commit and checks every file's hash. Sound effects on generated pages now have a box in the page's answer (no page changed).
+- `bench/check-score.mjs` checks the scoring against the bench's simulated readers, whose every error is known. On the 150 pages, the exact reader scores 100% returned with no error, and the strong and weak readers' errors are found to the line (QUALITY.md).
+- Tests: `check-score.test.mjs` and `check-run.test.mjs` (scoring and the runner: stopping, going on, retries, hashes, a results file without the key); `browser/web-check.mjs` runs the check end to end in the web app with a mock Claude.
+- The engine-boundary check also makes sure the web app's offline cache lists the check's modules.
+
 ## [4.1.1] — 2026-11-30
 
 ### Development

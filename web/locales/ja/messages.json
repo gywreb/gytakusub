@@ -547,5 +547,164 @@
  },
  "web_generate_key": {
   "message": "キーを作成"
+ },
+ "web_check_open": {
+  "message": "このモデルをチェック"
+ },
+ "web_check_close": {
+  "message": "チェックを閉じる"
+ },
+ "web_check_intro": {
+  "message": "{model} がアプリで生成した {pages} ページ(漫画ではありません)を読み、読んだ内容を既知の正解と照らして採点します。見つけた行、その番号・枠・種類、そして文字です。あなたのキーを使い、これらのページを読むのと同じ費用がかかります。いつでも止めて、後で続けられます。"
+ },
+ "web_check_pages": {
+  "message": "ページ"
+ },
+ "web_check_download": {
+  "message": "ダウンロード"
+ },
+ "web_check_cost": {
+  "message": "費用"
+ },
+ "web_check_time": {
+  "message": "時間"
+ },
+ "web_check_cost_estimate": {
+  "message": "約 {cost}(見積もり)"
+ },
+ "web_check_cost_so_far": {
+  "message": "これまで {spent}、残り約 {rest}"
+ },
+ "web_check_cost_unknown": {
+  "message": "このモデルは不明"
+ },
+ "web_check_time_later": {
+  "message": "最初の数ページの後に表示"
+ },
+ "web_check_time_left": {
+  "message": "残り約 {min} 分"
+ },
+ "web_check_time_took": {
+  "message": "約 {min} 分かかりました"
+ },
+ "web_check_start": {
+  "message": "開始"
+ },
+ "web_check_go_on": {
+  "message": "続ける"
+ },
+ "web_check_stop": {
+  "message": "止める"
+ },
+ "web_check_start_over": {
+  "message": "最初からやり直す"
+ },
+ "web_check_export": {
+  "message": "結果を書き出す"
+ },
+ "web_check_loading": {
+  "message": "チェック用のページを取得中…"
+ },
+ "web_check_load_failed": {
+  "message": "チェック用のページを取得できませんでした: {error}"
+ },
+ "web_check_progress": {
+  "message": "{total} ページ中 {done} ページ読みました…"
+ },
+ "web_check_stopping": {
+  "message": "このページの後で止めます…"
+ },
+ "web_check_stopped_you": {
+  "message": "止めました。いつでも続けられます。{next} ページ目から再開します。"
+ },
+ "web_check_stopped_provider": {
+  "message": "止まりました({error})。後で続けてください。{next} ページ目から再開します。"
+ },
+ "web_check_stopped_network": {
+  "message": "止まりました: 接続がありません({error})。オンラインに戻ったら続けてください。{next} ページ目から再開します。"
+ },
+ "web_check_stopped_fetch": {
+  "message": "止まりました: チェック用のページを取得できませんでした({error})。続けると再試行します。{next} ページ目から再開します。"
+ },
+ "web_check_stopped_engine": {
+  "message": "止まりました: エンジンがページの処理に失敗しました({error})。続けると再試行します。{next} ページ目から再開します。"
+ },
+ "web_check_done": {
+  "message": "完了: {pages} ページ、{cost}。"
+ },
+ "web_check_confirm_restart": {
+  "message": "最初からやり直しますか?これまでに読んだ {done} ページは削除されます。"
+ },
+ "web_check_h_score": {
+  "message": "項目"
+ },
+ "web_check_h_value": {
+  "message": "このモデル"
+ },
+ "web_check_h_gate": {
+  "message": "基準"
+ },
+ "web_check_gate_least": {
+  "message": "{limit} 以上"
+ },
+ "web_check_gate_most": {
+  "message": "{limit} 以下"
+ },
+ "web_check_pass": {
+  "message": "合格"
+ },
+ "web_check_fail": {
+  "message": "不合格"
+ },
+ "web_check_s_valid": {
+  "message": "読めた回答"
+ },
+ "web_check_s_returned": {
+  "message": "返された行"
+ },
+ "web_check_s_wrongMark": {
+  "message": "番号の誤り"
+ },
+ "web_check_s_miss": {
+  "message": "見落とした行"
+ },
+ "web_check_s_noMark": {
+  "message": "番号なし"
+ },
+ "web_check_s_boxOff": {
+  "message": "文字から外れた枠"
+ },
+ "web_check_s_wrongKind": {
+  "message": "種類の誤り(吹き出しか否か)"
+ },
+ "web_check_s_asSfx": {
+  "message": "効果音と判断"
+ },
+ "web_check_s_merge": {
+  "message": "まとめられた行"
+ },
+ "web_check_s_split": {
+  "message": "分割された行"
+ },
+ "web_check_s_invent": {
+  "message": "作られた行"
+ },
+ "web_check_s_cer": {
+  "message": "読み違えた文字"
+ },
+ "web_check_s_cut": {
+  "message": "途中で切れた回答"
+ },
+ "web_check_s_otherWay": {
+  "message": "別の書き方の枠"
+ },
+ "web_check_s_cost": {
+  "message": "1ページの費用"
+ },
+ "web_check_s_time": {
+  "message": "1ページの時間"
+ },
+ "web_check_note": {
+  "message": "結果ファイルにはすべての回答と採点が入り、キーは入りません。モデルの比較のために送ってください。"
  }
 }

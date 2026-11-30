@@ -259,7 +259,7 @@
           <span class="hint" data-i18n="web_from_platform_claude_com_settings">From platform.claude.com → Settings → API keys. Stored only on this device.</span>
         </label>
         <label class="field"><span data-i18n="popup_model">Model</span> <select id="sModel" name="model" aria-describedby="sModelHint"></select><span class="hint" id="sModelHint"></span></label>
-        <div class="row"><button type="button" id="sTest" class="btn small" data-i18n="web_sTest">Test the key</button></div>
+        <div class="row"><button type="button" id="sTest" class="btn small" data-i18n="web_sTest">Test the key</button><button type="button" id="sCheck" class="btn small" data-i18n="web_check_open">Check this model</button></div>
         <p id="sMsg" class="hint" role="status"></p>
       </section>
       <section class="group" aria-labelledby="sgUsage">
@@ -314,6 +314,32 @@
     <footer class="sheet-foot">
       <button id="sSave" class="primary" value="save" data-i18n="opt_save">Save</button>
     </footer>
+  </form>
+</dialog>
+
+<dialog id="check" class="sheet-dialog" aria-labelledby="checkTitle">
+  <form method="dialog" class="sheet">
+    <header class="sheet-head">
+      <h2 id="checkTitle" data-i18n="web_check_open">Check this model</h2>
+      <button type="submit" value="cancel" class="icon-btn" aria-label="Close" formnovalidate data-i18n-attr="aria-label=web_check_close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sheet-body">
+      <p id="ckIntro" class="hint"></p>
+      <dl class="check-facts">
+        <div class="stat"><dt class="stat-label" data-i18n="web_check_pages">Pages</dt><dd class="stat-value" id="ckPages">–</dd></div>
+        <div class="stat"><dt class="stat-label" data-i18n="web_check_download">Download</dt><dd class="stat-value" id="ckDownload">–</dd></div>
+        <div class="stat"><dt class="stat-label" data-i18n="web_check_cost">Cost</dt><dd class="stat-sub" id="ckCost">–</dd></div>
+        <div class="stat"><dt class="stat-label" data-i18n="web_check_time">Time</dt><dd class="stat-sub" id="ckTime">–</dd></div>
+      </dl>
+      <progress id="ckProgress" class="check-progress" max="150" value="0" hidden></progress>
+      <p id="ckStatus" class="hint" role="status" aria-live="polite"></p>
+      <div class="row"><button type="button" id="ckRun" class="btn small primary" data-i18n="web_check_start" hidden>Start</button><button type="button" id="ckRestart" class="btn small" data-i18n="web_check_start_over" hidden>Start over</button><button type="button" id="ckExport" class="btn small" data-i18n="web_check_export" hidden>Export results</button></div>
+      <table id="ckScores" class="check-scores" hidden>
+        <thead><tr><th scope="col" data-i18n="web_check_h_score">Score</th><th scope="col" data-i18n="web_check_h_value">This model</th><th scope="col" data-i18n="web_check_h_gate">Gate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint" data-i18n="web_check_note">The results file holds every answer and the scores, and no key. Send it to compare models.</p>
+    </div>
   </form>
 </dialog>
 
